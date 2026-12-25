@@ -1,0 +1,21 @@
+{
+  "name": "real-deal-meals",
+  "version": "1.3.0",
+  "description": "Finds food app orders that truly cost less than the restaurant, and plans meals around them. Works with your own food, health and calendar connectors.",
+  "author": {
+    "name": "Rahul-Innv"
+  },
+  "homepage": "https://github.com/Rahul-Innv/real-deal-meals",
+  "repository": "https://github.com/Rahul-Innv/real-deal-meals",
+  "license": "MIT",
+  "keywords": [
+    "food",
+    "deals",
+    "meal plan",
+    "delivery",
+    "health"
+  ],
+  "displayName": "Real Deal Meals",
+  "logo": "assets/icon.svg",
+  "skills": "./skills/"
+}

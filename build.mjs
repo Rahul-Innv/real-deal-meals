@@ -23,7 +23,7 @@ const WHEN = {
   'food-profile': 'what to ask, the defaults, and how to save it for next time.',
   'ready-made-plans': 'the plan versions and their settings.',
 };
-const served = {};
+const served = {}, CALC = '<!-- calculator -->';
 for (const n of names) {
   const to = join(out, n);
   cpSync(join(src, n), to, { recursive: true, filter: p => !relative(src, p).split('/').includes('evals') });
@@ -31,18 +31,22 @@ for (const n of names) {
   let md = readFileSync(join(to, 'SKILL.md'), 'utf8');
   const inline = md.includes('<!-- finding-deals -->');
   if (inline) md = md.replace('<!-- finding-deals -->', shared('finding-deals').split('\n').slice(2).join('\n').trim());
-  writeFileSync(join(to, 'SKILL.md'), md);
   for (const s of ['real-deal-rules', 'reaching-the-apps', 'food-profile', ...(inline || n === 'check-food-deal' ? [] : ['finding-deals'])]) writeFileSync(join(to, 'references', s + '.md'), shared(s));
   const refs = readdirSync(join(to, 'references')).map(f => f.slice(0, -3)).sort((a, b) => Object.keys(WHEN).indexOf(a) - Object.keys(WHEN).indexOf(b));
-  writeFileSync(join(to, 'SKILL.md'), md.trimEnd() + '\n\n## Reference files\n\n' + refs.map(r => `- \`references/${r}.md\`: ${WHEN[r]}`).join('\n') + '\n');
+  const finish = calculator => {
+    if (md.split(CALC).length !== 2) throw new Error(`${n} needs one ${CALC} line`);
+    writeFileSync(join(to, 'SKILL.md'), md.replace(CALC, () => calculator).trimEnd() + '\n\n## Reference files\n\n' + refs.map(r => `- \`references/${r}.md\`: ${WHEN[r]}`).join('\n') + '\n');
+  };
+  finish('## Use the calculator\n\nDo the price math with this connector\'s tools, for every order, even when it looks easy: `check_deals`, `best_order`, `make_meal_plan` and `change_meal_plan`. Leave out any number you do not know.');
   for (const f of walk(to)) served[relative(out, f)] = readFileSync(f, 'utf8'); // the connector does the math itself, so it serves no script
+  finish(shared('calculator').trim());
   mkdirSync(join(to, 'scripts')); cpSync(join(tmp, 'deals.js'), join(to, 'scripts/deals.js'));
   cpSync(join(root, 'LICENSE'), join(to, 'LICENSE.txt')); // each skill can be installed alone, so each carries the license
 }
 writeFileSync(join(root, 'mcp/skills.generated.mjs'), '// Made by build.mjs from ../src/skills. Do not edit.\nexport const SKILL_FILES = ' + JSON.stringify(served, null, 1) + ';\n');
 
 // One file for assistants that have no skills feature. The person adds it to a chat.
-const part = t => t.replace(/^---\n[\s\S]*?\n---\n/, '').replace(/\n## Reference files[\s\S]*$/, '').replace(/^#/gm, '##').replace(/`references\/([a-z-]+)\.md`/g, (_, r) => `the part "${TITLE[r]}"`).replace(/(^|[.!?] )the part "/gm, '$1The part "').replace(/^2\. If this skill has a `scripts` folder.*\n3\. /m, '2. ').trim();
+const part = t => t.replace(/^---\n[\s\S]*?\n---\n/, '').replace(/\n## Reference files[\s\S]*$/, '').replace('<!-- calculator -->\n\n', '').replace(/^#/gm, '##').replace(/`references\/([a-z-]+)\.md`/g, (_, r) => `the part "${TITLE[r]}"`).replace(/(^|[.!?] )the part "/gm, '$1The part "').replace(/^2\. If this skill has a `scripts` folder.*\n3\. /m, '2. ').trim();
 const TITLE = Object.fromEntries(Object.keys(WHEN).map(r => [r, (r === 'ready-made-plans' ? readFileSync(join(src, 'meal-plan-from-deals/references', r + '.md'), 'utf8') : shared(r)).match(/^# (.+)$/m)[1]]));
 const ORDER = ['find-real-food-deals', 'check-food-deal', 'meal-plan-from-deals', 'healthy-food-deals', 'food-deal-routine'];
 const one = ['# Real Deal Meals', 'Instructions for an AI assistant. The person who added this file wants help finding food app orders that truly cost less than buying the same food at the restaurant, and planning meals around them. Read the job that fits their request, then the parts it names. If they have not asked for anything yet, say in two lines what you can do and ask where they are, how many people are eating and what they cannot eat.',
@@ -53,11 +57,12 @@ one.push('MIT License, copyright (c) 2026 Rahul-Innv and Real Deal Meals contrib
 writeFileSync(join(root, 'any-assistant/real-deal-meals.md'), one.join('\n\n').replace(/\n{3,}/g, '\n\n') + '\n');
 cpSync(join(root, 'src/paste-in.txt'), join(root, 'any-assistant/paste-in.txt'));
 
-// One folder that both Claude (.claude-plugin/plugin.json) and ChatGPT (plugin.json) can read.
+// One folder that Claude (.claude-plugin), ChatGPT and Codex (plugin.json) and Cursor (.cursor-plugin) can all read.
 const REPO = 'https://github.com/Rahul-Innv/real-deal-meals';
 const about = { name: 'real-deal-meals', version: VERSION, description: 'Finds food app orders that truly cost less than the restaurant, and plans meals around them. Works with your own food, health and calendar connectors.', author: { name: 'Rahul-Innv', url: 'https://github.com/Rahul-Innv' }, homepage: REPO, repository: REPO, license: 'MIT', keywords: ['food', 'deals', 'meal plan', 'delivery', 'health'] };
 const save = (f, o) => { mkdirSync(dirname(f), { recursive: true }); writeFileSync(f, JSON.stringify(o, null, 2) + '\n'); };
 save(join(plugin, '.claude-plugin/plugin.json'), { ...about, displayName: 'Real Deal Meals' });
+save(join(plugin, '.cursor-plugin/plugin.json'), { ...about, author: { name: about.author.name }, displayName: 'Real Deal Meals', logo: 'assets/icon.svg', skills: './skills/' });
 save(join(plugin, 'plugin.json'), { $schema: 'https://agent-plugins.org/schemas/1.0.0/plugin.schema.json', ...about, extensions: { 'com.openai': { interface: {
   displayName: 'Real Deal Meals', shortDescription: 'Food deals that truly save',
   longDescription: readFileSync(join(root, 'src/plugin/listing.txt'), 'utf8').trim(),

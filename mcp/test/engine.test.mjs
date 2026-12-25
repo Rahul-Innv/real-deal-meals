@@ -15,10 +15,12 @@ test('30% off with fees is worked out by hand', () => {
   near(r.app.total, 32.85 + 6.7275 + 1.99 + 2.628 + 5);
   near(r.store.total, 33.5 * 1.08); assert.equal(r.verdict, 'fake');
 });
-test('pickup drops delivery, service, small order fee and tip', () => {
-  const r = RD.calc(order({ mode: 'pickup', promos: [{ type: 'percent', value: 30, cap: 12 }], tax: 8, tip: 5, fees: { small: 2 } }));
+test('pickup drops the delivery fee and tip, and keeps every other fee', () => {
+  const fees = { servicePct: '' }, r = RD.calc(order({ mode: 'pickup', promos: [{ type: 'percent', value: 30, cap: 12 }], tax: 8, tip: 5, fees }));
   near(r.app.total, 32.85 * 1.08); assert.equal(r.verdict, 'even'); // 70 cents on $36 is not a deal
-  const d = RD.calc(order({ mode: 'pickup', promos: [{ type: 'percent', value: 30, cap: 15 }], tax: 8, tip: 5 }));
+  const f = RD.calc(order({ mode: 'pickup', promos: [{ type: 'percent', value: 30, cap: 12 }], tax: 8, tip: 5, fees: { servicePct: 10, small: 2, other: 1 } }));
+  near(f.app.total, 32.85 * 1.08 + 4.485 + 2 + 1); assert.equal(f.verdict, 'fake');
+  const d = RD.calc(order({ mode: 'pickup', promos: [{ type: 'percent', value: 30, cap: 15 }], tax: 8, tip: 5, fees }));
   near(d.app.total, 44.85 * 0.7 * 1.08); assert.equal(d.verdict, 'deal');
 });
 test('extra discount really brings a bad order to break-even', () => {

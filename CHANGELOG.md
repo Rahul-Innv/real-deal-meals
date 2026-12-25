@@ -9,18 +9,23 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and 
 ### Added
 
 - A short version you can paste into any chat, with nothing to download
-- One plugin folder that has the files both Claude and ChatGPT ask for
+- One plugin folder that has the files Claude, ChatGPT, Codex and Cursor ask for
+- Install steps for Codex and Gemini CLI, tested from GitHub
+- A guide for testing in any assistant
 - Privacy, security, conduct, roadmap and third-party notice files, and forms for issues and pull requests
 - The license inside every skill
-- Tests for licenses, file sizes, links and versions
+- Tests for licenses, file sizes, links and versions, and one that adds up 600 random orders separately
 
 ### Changed
 
 - The skills moved from `skills/` to `plugin/skills/`, so installing the plugin no longer brings the whole project with it
+- Every skill now shows the exact command for its price calculator. Before, assistants often skipped it and did the math themselves
 - The script in each skill is less than a third of its old size and holds only this project's own code
 
 ### Fixed
 
+- Pickup orders left out the service fee and small order fee, which made some of them look cheaper than they were
+- A misspelled field, such as `cap` for `max_discount`, was ignored without a word. It is now refused with a message that names it
 - The script had included parts of zod, which is MIT licensed, without its license text. Those parts are gone
 
 ## 1.2.0 - 2026-12-25

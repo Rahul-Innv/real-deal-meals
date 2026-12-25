@@ -44,52 +44,52 @@ var Schema = class _Schema {
   default(value) {
     return this.with({ optional_: true, start: value, json: { ...this.json, default: value } });
   }
-  parse(v, path, issues) {
+  parse(v, path, issues2) {
     if (v === void 0 && this.optional_) return structuredClone(this.start);
-    const before = issues.length, size = (x) => {
-      for (const c of this.checks) if (!c.ok(x)) issues.push(wrong(path, c.message));
+    const before = issues2.length, size = (x) => {
+      for (const c of this.checks) if (!c.ok(x)) issues2.push(wrong(path, c.message));
     };
     if (Array.isArray(v) && this.json.type === "array") size(v);
-    if (issues.length > before) return v;
-    const out2 = this.read(v, path, issues);
-    if (issues.length === before && !Array.isArray(v)) size(out2);
+    if (issues2.length > before) return v;
+    const out2 = this.read(v, path, issues2);
+    if (issues2.length === before && !Array.isArray(v)) size(out2);
     return out2;
   }
   safeParse(v) {
-    const issues = [], data = this.parse(v, [], issues);
-    return issues.length ? { success: false, error: { issues } } : { success: true, data };
+    const issues2 = [], data = this.parse(v, [], issues2);
+    return issues2.length ? { success: false, error: { issues: issues2 } } : { success: true, data };
   }
 };
-var basic = (type, ok) => () => new Schema((v, path, issues) => {
-  if (!ok(v)) issues.push(wrong(path, `needs a ${type}, got ${kind(v)}`));
+var basic = (type, ok) => () => new Schema((v, path, issues2) => {
+  if (!ok(v)) issues2.push(wrong(path, `needs a ${type}, got ${kind(v)}`));
   return v;
 }, { type });
 var string = basic("string", (v) => typeof v === "string");
 var number = basic("number", Number.isFinite);
 var boolean = basic("boolean", (v) => typeof v === "boolean");
-var literal = (value) => new Schema((v, path, issues) => {
-  if (v !== value) issues.push(wrong(path, `must be ${value}`));
+var literal = (value) => new Schema((v, path, issues2) => {
+  if (v !== value) issues2.push(wrong(path, `must be ${value}`));
   return v;
 }, { type: typeof value, const: value });
-var oneOf = (values) => new Schema((v, path, issues) => {
-  if (!values.includes(v)) issues.push(wrong(path, `must be one of: ${values.join(", ")}`));
+var oneOf = (values) => new Schema((v, path, issues2) => {
+  if (!values.includes(v)) issues2.push(wrong(path, `must be one of: ${values.join(", ")}`));
   return v;
 }, { type: "string", enum: values });
-var array = (item) => new Schema((v, path, issues) => {
+var array = (item) => new Schema((v, path, issues2) => {
   if (!Array.isArray(v)) {
-    issues.push(wrong(path, `needs a list, got ${kind(v)}`));
+    issues2.push(wrong(path, `needs a list, got ${kind(v)}`));
     return [];
   }
-  return v.map((x, i) => item.parse(x, [...path, i], issues));
+  return v.map((x, i) => item.parse(x, [...path, i], issues2));
 }, { type: "array", items: item.json });
-var object = (shape) => new Schema((v, path, issues) => {
+var object = (shape) => new Schema((v, path, issues2) => {
   if (v === null || typeof v !== "object" || Array.isArray(v)) {
-    issues.push(wrong(path, `needs a group of values, got ${kind(v)}`));
+    issues2.push(wrong(path, `needs a group of values, got ${kind(v)}`));
     return {};
   }
   const out2 = {};
   for (const [k, s] of Object.entries(shape)) {
-    const x = s.parse(v[k], [...path, k], issues);
+    const x = s.parse(v[k], [...path, k], issues2);
     if (x !== void 0) out2[k] = x;
   }
   return out2;
@@ -166,9 +166,9 @@ var toJSONSchema = (s) => ({ $schema: "https://json-schema.org/draft/2020-12/sch
       }
     }
     const food = cents2(list2 - off);
-    const service = pickup ? 0 : cents2(list2 * pos(fees2.servicePct) / 100);
+    const service = cents2(list2 * pos(fees2.servicePct) / 100);
     const delivery = pickup || freeDelivery ? 0 : pos(fees2.delivery);
-    const small = pickup ? 0 : pos(fees2.small);
+    const small = pos(fees2.small);
     const other = pos(fees2.other);
     const tax = cents2(food * taxRate);
     const tip = pickup ? 0 : pos(o.tip);
@@ -224,6 +224,13 @@ var toJSONSchema = (s) => ({ $schema: "https://json-schema.org/draft/2020-12/sch
     n.total = "";
     return n;
   }
+  const asPickup = (o) => {
+    const n = clone(o);
+    n.mode = "pickup";
+    n.total = "";
+    n.fees = { ...n.fees, servicePct: "", small: "" };
+    return n;
+  };
   function tweaks(o) {
     const base = calc(o);
     if (!base.lines.length || base.missing.length || base.noApp.length) return [];
@@ -232,12 +239,7 @@ var toJSONSchema = (s) => ({ $schema: "https://json-schema.org/draft/2020-12/sch
       const r = calc(n), gain = cents2(r.diff - base.diff);
       if (gain >= 0.25 && (r.diff >= 0 || gain >= 0.3 * -base.diff)) out2.push({ kind: kind2, label, order: n, diff: r.diff, gain, verdict: r.verdict, total: r.app.total });
     };
-    if (o.mode !== "pickup") {
-      const n = clone(o);
-      n.mode = "pickup";
-      n.total = "";
-      add("pickup", "Pick it up yourself", n);
-    }
+    if (o.mode !== "pickup") add("pickup", "Pick it up yourself", asPickup(o));
     for (const u of base.unmet) {
       if (u.why === "second") {
         const n = clone(src), it = n.items.find((x) => x.id === u.item);
@@ -305,7 +307,7 @@ var toJSONSchema = (s) => ({ $schema: "https://json-schema.org/draft/2020-12/sch
   function discountNeeded(o, storeFood, markup, mode) {
     const n = {
       ...blank(),
-      ...clone(o),
+      ...mode === "pickup" && o.mode !== "pickup" ? asPickup(o) : clone(o),
       mode,
       promos: [],
       total: "",
@@ -625,6 +627,7 @@ var cash = (cur) => {
 };
 var text = (t, isError) => ({ content: [{ type: "text", text: t }], ...isError ? { isError: true } : {} });
 var known = (v) => Array.isArray(v) ? v.filter((x) => x !== null).map(known) : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).filter(([, x]) => x !== null && x !== "").map(([k, x]) => [k, known(x)])) : v;
+var unused = (v, got2, at = []) => Array.isArray(v) ? v.flatMap((x, i) => unused(x, got2?.[i], [...at, i])) : v && typeof v === "object" ? Object.entries(v).flatMap(([k, x]) => got2 && Object.hasOwn(got2, k) ? unused(x, got2[k], [...at, k]) : [{ path: [...at, k], message: `"${one(k, 60)}" is not a field here, so it would be left out of the math. Use the right field name or remove it.` }]) : [];
 var amount = (d, max = 1e5) => number().min(0).max(max).describe(d).optional();
 var words = (d, max = 200) => string().max(max).describe(d).optional();
 var nutrition = {
@@ -735,7 +738,9 @@ function toOrder(j, cur) {
   r = RD.calc(o);
   const free = r.applied.some((a) => a.promo.type === "delivery");
   const missingFees = total || o.mode === "pickup" ? [] : [!has(f.service_fee) && !has(f.service_fee_percent) && "service fee", !has(f.delivery_fee) && !free && "delivery fee"].filter(Boolean);
-  return { o, notes, missingFees, total, taxKnown, topRate, tipKnown: total || has(f.driver_tip), source: badSource ? "" : one(j.store_price_source, 400), same: j.same_location };
+  const pickupFeeUnknown = o.mode === "pickup" && !total && !has(f.service_fee) && !has(f.service_fee_percent);
+  if (o.mode === "pickup" && !total && num(f.delivery_fee) + num(f.driver_tip) > 0) notes.push("This is a pickup order, so the delivery fee and driver tip you gave were not counted. If it is delivered, check it again as delivery.");
+  return { o, notes, missingFees, pickupFeeUnknown, total, taxKnown, topRate, tipKnown: total || has(f.driver_tip), source: badSource ? "" : one(j.store_price_source, 400), same: j.same_location };
 }
 var LABEL = { real_deal: "REAL DEAL", worth_the_trip: "COSTS A LITTLE MORE, BUT SAVES THE TRIP", about_the_same: "ABOUT THE SAME", need_more_info: "NOT SURE YET", fake_deal: "NOT A REAL DEAL", costs_more: "COSTS MORE IN THE APP" };
 var RANK = Object.keys(LABEL);
@@ -765,13 +770,14 @@ function judge(j, cur) {
   } else if (!t.taxKnown && !needs.length) notes.push(t.total ? "The restaurant total leaves out sales tax, so the real gap is a little better for the app than shown." : "Sales tax is left out on both sides.");
   for (const u of r.unmet) notes.push(u.why === "min" ? `An offer did not apply: it needs ${$(u.need)} more food.` : "The buy one, get one offer needs two of that item.");
   if (o.mode === "delivery" && !t.tipKnown) notes.push("No driver tip is included. Add what this person normally tips." + (verdict === "real_deal" ? ` It stays cheaper than the restaurant only if the tip is under ${$(r.diff)}.` : ""));
+  if (t.pickupFeeUnknown) notes.push("No service fee was given, so none is counted. Some apps charge one for pickup too, so check the checkout screen." + (verdict === "real_deal" ? ` It stays cheaper than the restaurant only if fees are under ${$(r.diff)}.` : ""));
   if (!r.missing.length) {
     if (!t.source) notes.push("No source was given for the in-store prices. Confirm them before calling this a deal.");
     if (t.same !== true) notes.push("Confirm the in-store prices are for this branch. Chains charge different prices by location.");
   }
   const total = (k) => r.lines.every((i) => has(i.kcal)) ? r.lines.reduce((s, i) => s + i.qty * num(i[k]), 0) : null;
   const food = { kcal: total("kcal"), protein: total("protein"), fiber: total("fiber"), sodium: total("sodium") };
-  const but = verdict === "real_deal" ? [o.mode === "delivery" && !t.tipKnown && "BEFORE TIP", !t.source && "IF THE IN-STORE PRICES ARE RIGHT"].filter(Boolean) : [];
+  const but = verdict === "real_deal" ? [o.mode === "delivery" && !t.tipKnown && "BEFORE TIP", t.pickupFeeUnknown && "IF PICKUP HAS NO SERVICE FEE", !t.source && "IF THE IN-STORE PRICES ARE RIGHT"].filter(Boolean) : [];
   return { ...t, r, verdict, label: [LABEL[verdict], ...but].join(", "), needs, notes, food, health: food.kcal ? RD.health(food) : null };
 }
 function receipt(x, $) {
@@ -808,7 +814,7 @@ function gapText(x, $) {
 }
 function better(x, $) {
   if (x.needs.length) return [];
-  return RD.tweaks(x.o).filter((t) => t.diff > x.r.diff).slice(0, 2).map((t) => `- To improve it: ${t.label.replace(/\$([\d.]+)/, (_, n) => $(Number(n)))} \u2192 ${t.diff >= 0 ? `${$(t.diff)} less than the restaurant` : `still ${$(-t.diff)} more than the restaurant`}${t.kind === "pickup" ? ", if the same prices and offer apply to pickup" : ""}`);
+  return RD.tweaks(x.o).filter((t) => t.diff > x.r.diff).slice(0, 2).map((t) => `- To improve it: ${t.label.replace(/\$([\d.]+)/, (_, n) => $(Number(n)))} \u2192 ${t.diff >= 0 ? `${$(t.diff)} less than the restaurant` : `still ${$(-t.diff)} more than the restaurant`}${t.kind === "pickup" ? ", if pickup has no fees and the same prices and offer apply" : ""}`);
 }
 function checkDeals({ orders, currency: c }) {
   const cur = c.toUpperCase(), $ = cash(cur);
@@ -1251,7 +1257,7 @@ if (!tool) stop(`Use: node deals.js <tool> < input.json
 Tools:
 ${usable.map((t) => `- ${t.name}: ${t.description}`).join("\n")}
 Add --inputs after a tool name to see what it takes.`);
-if (extra === "--inputs") {
+if (["--inputs", "--help", "-h"].includes(extra)) {
   console.log(JSON.stringify(toJSONSchema(object(tool.shape), { io: "input" })));
   process.exit(0);
 }
@@ -1259,10 +1265,13 @@ var raw;
 try {
   raw = JSON.parse((0, import_node_fs.readFileSync)(extra || 0, "utf8"));
 } catch (e) {
-  stop(`The input is not valid JSON: ${e.message}`);
+  stop(`${e.code ? "Could not read the input" : "The input is not valid JSON"}: ${e.message}`);
 }
-var got = object(tool.shape).safeParse(known(raw));
-if (!got.success) stop("Fix these inputs:\n" + got.error.issues.slice(0, 12).map((i) => `- ${i.path.join(".") || "input"}: ${i.message}`).join("\n"));
+var sent = known(raw);
+var got = object(tool.shape).safeParse(sent);
+var issues = got.success ? unused(sent, got.data) : got.error.issues;
+if (issues.length) stop(`Fix these inputs (${name} --inputs lists every field):
+` + issues.slice(0, 12).map((i) => `- ${i.path.join(".") || "input"}: ${i.message}`).join("\n"));
 var out = runTool(tool, got.data);
 console.log(out.content[0].text);
 if (out.isError) process.exitCode = 1;

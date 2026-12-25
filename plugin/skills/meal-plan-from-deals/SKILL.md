@@ -40,12 +40,31 @@ Use what they already have connected. Each one is optional. Say what you would l
 - **Health or fitness app**: daily calories, protein or salt targets and training days. If the healthy-food-deals skill is available, use it for this step.
 - **Grocery app**: offer to put the grocery list in a cart at the end. Do it only if they say yes, and leave checkout to them.
 
+## Use the calculator
+
+Do the price math with `scripts/deals.js` in this skill's folder, for every order, even when it looks easy. It handles offer caps, minimums, tax, tips and missing numbers the same way every time. Mental math often calls a losing order a deal.
+
+```
+node <this skill's folder>/scripts/deals.js check_deals <<'JSON'
+{"orders":[{"app":"Uber Eats","restaurant":"Thai Kitchen","mode":"pickup",
+  "items":[{"name":"Pad thai","quantity":2,"app_price":14.69,"store_price":13.99}],
+  "offers":[{"type":"percent_off","value":20,"minimum_order":20,"max_discount":6}],
+  "fees":{"service_fee":0,"tax_percent":8.25}}]}
+JSON
+```
+
+- Leave out any number you do not know. Do not guess it or send 0. The result says what is missing.
+- Compare several orders in one run by adding them to `orders`.
+- `best_order`, `make_meal_plan` and `change_meal_plan` work the same way. Add `--inputs` after a name to see its fields.
+- If the Real Deal Meals connector is on, use its tools with the same names instead.
+- If you cannot run code here, write out both bills line by line, as `references/real-deal-rules.md` shows.
+
 ## Steps
 
 1. Settle the inputs in one message. If they say "just do it", ask only about allergies, people and place.
 2. Find deals with `references/finding-deals.md`, and search as widely as it says: several kinds of food on every app, not one general search. A week needs good offers from different places, and the best ones are often from places the first search leaves out. For a plan, look for food that keeps: bowls, curries, roast chicken, trays. A deal that gives two meals is worth more here. You need about as many good orders as takeout meals, plus two spare.
 3. Check them with `check_deals`. Only real deals go in the plan.
-4. Call `make_meal_plan` with the settings above. For each deal give `servings` (how many meals it makes for one person), nutrition estimates and `contains` for allergens. With no such tool or script, build it by hand: put the deals on the right nights, fill the rest with simple home meals they would eat, then add up the cost and each day's calories.
+4. Run `make_meal_plan` with the settings above, even for a few days. It adds up the cost, each day's calories and one grocery list, and keeps allergens out. For each deal give `servings` (how many meals it makes for one person), nutrition estimates and `contains` for allergens. If you cannot run it, build the plan by hand: put the deals on the right nights, fill the rest with simple home meals they would eat, then add up the cost and each day's calories.
 5. Read the result as they would. Is takeout on the right nights? Is the same thing on twice in a row? Is a day far off its target? Fix it with `change_meal_plan` before you show it.
 6. Show it, then ask what they would swap. Keep the plan data so you can change it. Do not show it to them.
 

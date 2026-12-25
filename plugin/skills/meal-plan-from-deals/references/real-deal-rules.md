@@ -23,7 +23,7 @@ The size of a discount says nothing by itself. A 40% offer on a menu marked up 3
 
 Try these in order. They change the answer most often.
 
-1. **Pickup instead of delivery.** It usually removes the delivery fee and the driver tip. Check that the offer also works for pickup.
+1. **Pickup instead of delivery.** It removes the delivery fee and the driver tip. Check that the offer also works for pickup, and whether the app still charges a service fee.
 2. **Hit the sweet spot of the offer.** For a percentage with a cap, the best food total is the cap divided by the percentage: 40% up to $16 is best at $40. For money off, stay just above the minimum.
 3. **Pick the dishes with the smallest markup.** Markup differs by dish on the same menu.
 4. **Same restaurant, other app.** Prices, fees and offers differ.
@@ -44,7 +44,7 @@ Do not use delivery apps, coupon sites, old review photos or your own memory of 
 Use the first of these that you have:
 
 1. The **Real Deal Meals connector**: `check_deals`, `best_order`, `make_meal_plan`, `change_meal_plan`.
-2. If this skill has a `scripts` folder and you can run code: `node scripts/deals.js check_deals < orders.json`. It takes the same inputs. Add `--inputs` after the tool name to see them.
+2. If this skill has a `scripts` folder and you can run code: the calculator, `scripts/deals.js`, as SKILL.md shows. It takes the same inputs.
 3. By hand, using the two bills above. Write out every line for both sides. Work out app tax on the food price after the offer, unless the checkout shows a different amount.
 
 The tools matter because fees, caps and tax interact, and a mental estimate often calls a losing order a deal. Leave unknown numbers out instead of guessing or sending 0.

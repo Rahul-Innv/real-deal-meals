@@ -1,0 +1,16 @@
+{
+  "name": "real-deal-meals",
+  "owner": {
+    "name": "Rahul-Innv"
+  },
+  "metadata": {
+    "description": "Skills that find food app orders that truly cost less than the restaurant, and plan meals around them."
+  },
+  "plugins": [
+    {
+      "name": "real-deal-meals",
+      "source": "plugin",
+      "description": "Five skills: find real deals, check a deal, plan meals, fit health goals, set a routine."
+    }
+  ]
+}

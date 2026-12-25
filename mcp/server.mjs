@@ -12,7 +12,7 @@ const skills = await SkillsExtension.load(memorySkillFiles(SKILL_FILES), { stric
 export function createServer() {
   const server = new McpServer({ name: 'real-deal-meals', title: 'Real deal meals', version: about.version }, { instructions: INSTRUCTIONS, extensions: [skills] });
   const hints = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
-  for (const t of TOOLS) server.registerTool(t.name, { title: t.title, description: t.description, inputSchema: input(t.shape), annotations: { title: t.title, ...hints } }, async a => runTool(t, a));
+  for (const t of TOOLS) server.registerTool(t.name, { title: t.title, description: t.description, inputSchema: input(t.shape, t.name !== 'how_to_find_deals'), annotations: { title: t.title, ...hints } }, async a => runTool(t, a));
 
   const say = t => ({ messages: [{ role: 'user', content: { type: 'text', text: t } }] });
   server.registerPrompt('find_real_deals', { title: 'Find real food deals', description: 'Search your food apps for orders that beat the restaurant’s own prices', argsSchema: z.object({ location: z.string().max(200).optional(), craving: z.string().max(200).optional() }) },

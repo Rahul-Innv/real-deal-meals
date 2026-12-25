@@ -20,9 +20,13 @@ const text = (t, isError) => ({ content: [{ type: 'text', text: t }], ...(isErro
 // Assistants often send null or "" for "I don't know". Drop those, so unknown is never read as zero.
 export const known = v => Array.isArray(v) ? v.filter(x => x !== null).map(known)
   : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).filter(([, x]) => x !== null && x !== '').map(([k, x]) => [k, known(x)])) : v;
-const input = shape => {
+// A misspelled field, such as "cap" for "max_discount", would vanish and make a deal look better than it is. Find those and say so.
+export const unused = (v, got, at = []) => Array.isArray(v) ? v.flatMap((x, i) => unused(x, got?.[i], [...at, i]))
+  : v && typeof v === 'object' ? Object.entries(v).flatMap(([k, x]) => got && Object.hasOwn(got, k) ? unused(x, got[k], [...at, k]) : [{ path: [...at, k], message: `"${one(k, 60)}" is not a field here, so it would be left out of the math. Use the right field name or remove it.` }]) : [];
+const input = (shape, strict = true) => {
   const s = z.object(shape), std = s['~standard'];
-  return { '~standard': { ...std, version: std.version, vendor: std.vendor, jsonSchema: std.jsonSchema, validate: v => std.validate(known(v ?? {})) } };
+  const validate = v => { const sent = known(v ?? {}), r = std.validate(sent), extra = strict && r.value ? unused(sent, r.value) : []; return extra.length ? { issues: extra.slice(0, 12) } : r; };
+  return { '~standard': { ...std, version: std.version, vendor: std.vendor, jsonSchema: std.jsonSchema, validate } };
 };
 const amount = (d, max = 100000) => z.number().min(0).max(max).describe(d).optional();
 const words = (d, max = 200) => z.string().max(max).describe(d).optional();
@@ -120,7 +124,9 @@ function toOrder(j, cur) {
   r = RD.calc(o);
   const free = r.applied.some(a => a.promo.type === 'delivery');
   const missingFees = total || o.mode === 'pickup' ? [] : [!has(f.service_fee) && !has(f.service_fee_percent) && 'service fee', !has(f.delivery_fee) && !free && 'delivery fee'].filter(Boolean);
-  return { o, notes, missingFees, total, taxKnown, topRate, tipKnown: total || has(f.driver_tip), source: badSource ? '' : one(j.store_price_source, 400), same: j.same_location };
+  const pickupFeeUnknown = o.mode === 'pickup' && !total && !has(f.service_fee) && !has(f.service_fee_percent);
+  if (o.mode === 'pickup' && !total && num(f.delivery_fee) + num(f.driver_tip) > 0) notes.push('This is a pickup order, so the delivery fee and driver tip you gave were not counted. If it is delivered, check it again as delivery.');
+  return { o, notes, missingFees, pickupFeeUnknown, total, taxKnown, topRate, tipKnown: total || has(f.driver_tip), source: badSource ? '' : one(j.store_price_source, 400), same: j.same_location };
 }
 
 const LABEL = { real_deal: 'REAL DEAL', worth_the_trip: 'COSTS A LITTLE MORE, BUT SAVES THE TRIP', about_the_same: 'ABOUT THE SAME', need_more_info: 'NOT SURE YET', fake_deal: 'NOT A REAL DEAL', costs_more: 'COSTS MORE IN THE APP' };
@@ -149,13 +155,14 @@ function judge(j, cur) {
   } else if (!t.taxKnown && !needs.length) notes.push(t.total ? 'The restaurant total leaves out sales tax, so the real gap is a little better for the app than shown.' : 'Sales tax is left out on both sides.');
   for (const u of r.unmet) notes.push(u.why === 'min' ? `An offer did not apply: it needs ${$(u.need)} more food.` : 'The buy one, get one offer needs two of that item.');
   if (o.mode === 'delivery' && !t.tipKnown) notes.push('No driver tip is included. Add what this person normally tips.' + (verdict === 'real_deal' ? ` It stays cheaper than the restaurant only if the tip is under ${$(r.diff)}.` : ''));
+  if (t.pickupFeeUnknown) notes.push('No service fee was given, so none is counted. Some apps charge one for pickup too, so check the checkout screen.' + (verdict === 'real_deal' ? ` It stays cheaper than the restaurant only if fees are under ${$(r.diff)}.` : ''));
   if (!r.missing.length) {
     if (!t.source) notes.push('No source was given for the in-store prices. Confirm them before calling this a deal.');
     if (t.same !== true) notes.push('Confirm the in-store prices are for this branch. Chains charge different prices by location.');
   }
   const total = k => r.lines.every(i => has(i.kcal)) ? r.lines.reduce((s, i) => s + i.qty * num(i[k]), 0) : null;
   const food = { kcal: total('kcal'), protein: total('protein'), fiber: total('fiber'), sodium: total('sodium') };
-  const but = verdict === 'real_deal' ? [o.mode === 'delivery' && !t.tipKnown && 'BEFORE TIP', !t.source && 'IF THE IN-STORE PRICES ARE RIGHT'].filter(Boolean) : [];
+  const but = verdict === 'real_deal' ? [o.mode === 'delivery' && !t.tipKnown && 'BEFORE TIP', t.pickupFeeUnknown && 'IF PICKUP HAS NO SERVICE FEE', !t.source && 'IF THE IN-STORE PRICES ARE RIGHT'].filter(Boolean) : [];
   return { ...t, r, verdict, label: [LABEL[verdict], ...but].join(', '), needs, notes, food, health: food.kcal ? RD.health(food) : null };
 }
 
@@ -182,7 +189,7 @@ function gapText(x, $) {
 function better(x, $) {
   if (x.needs.length) return [];
   return RD.tweaks(x.o).filter(t => t.diff > x.r.diff).slice(0, 2).map(t =>
-    `- To improve it: ${t.label.replace(/\$([\d.]+)/, (_, n) => $(Number(n)))} → ${t.diff >= 0 ? `${$(t.diff)} less than the restaurant` : `still ${$(-t.diff)} more than the restaurant`}${t.kind === 'pickup' ? ', if the same prices and offer apply to pickup' : ''}`);
+    `- To improve it: ${t.label.replace(/\$([\d.]+)/, (_, n) => $(Number(n)))} → ${t.diff >= 0 ? `${$(t.diff)} less than the restaurant` : `still ${$(-t.diff)} more than the restaurant`}${t.kind === 'pickup' ? ', if pickup has no fees and the same prices and offer apply' : ''}`);
 }
 
 function checkDeals({ orders, currency: c }) {

@@ -1,6 +1,7 @@
 // Keeps the project ready to share: licenses, sizes, links and versions.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -36,9 +37,24 @@ test('the plugin stays inside the limits of the stores', () => {
   assert.ok(ui.defaultPrompt.length <= 3 && ui.defaultPrompt.every(p => p.length <= 128));
   assert.ok(existsSync(at('plugin/' + ui.logo)) && existsSync(at('plugin/' + ui.composerIcon)));
 });
+test('every skill shows a calculator command that works as written', () => {
+  for (const s of readdirSync(at('plugin/skills'))) {
+    const md = read(`plugin/skills/${s}/SKILL.md`), m = md.match(/scripts\/deals\.js (\w+) <<'JSON'\n([\s\S]+?)\nJSON\n/);
+    assert.ok(m, s); assert.ok(!md.includes('<!--'), s);
+    const r = spawnSync(process.execPath, [at(`plugin/skills/${s}/scripts/deals.js`), m[1]], { input: m[2], encoding: 'utf8' });
+    assert.equal(r.status, 0, r.stderr); assert.match(r.stdout, /\$4\.85 less/); assert.match(r.stdout, /\$25\.44/);
+  }
+  assert.ok(!/<!--|deals\.js/.test(read('any-assistant/real-deal-meals.md')));
+});
+test('each store list points at the plugin', () => {
+  for (const f of ['.claude-plugin/marketplace.json', '.cursor-plugin/marketplace.json']) {
+    const [p, more] = JSON.parse(read(f)).plugins; assert.equal(more, undefined);
+    assert.equal(p.name, JSON.parse(read(join(p.source, f.replace('marketplace', 'plugin')))).name, f);
+  }
+});
 test('one version everywhere, and it is in the changelog', () => {
   const v = JSON.parse(read('mcp/package.json')).version;
-  for (const f of ['plugin/plugin.json', 'plugin/.claude-plugin/plugin.json', 'mcp/package-lock.json']) assert.equal(JSON.parse(read(f)).version, v, f);
+  for (const f of ['plugin/plugin.json', 'plugin/.claude-plugin/plugin.json', 'plugin/.cursor-plugin/plugin.json', 'mcp/package-lock.json']) assert.equal(JSON.parse(read(f)).version, v, f);
   assert.ok(read('CHANGELOG.md').includes(`## [${v}] - `));
 });
 test('the paste-in text is the same in the README and fits any chat', () => {

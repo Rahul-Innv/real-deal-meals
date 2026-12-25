@@ -26,6 +26,8 @@ Ask in one message, with your suggestion filled in:
 2. The food basics: area, people, what they cannot eat, budget. Use their food profile if there is one. The list is in `references/food-profile.md`.
 3. When to stay quiet. For a deal watch, suggest: "only if it saves at least $5".
 
+<!-- calculator -->
+
 ## Steps
 
 1. **Do it once now.** Run the search or plan they want and show the result. It proves the connected apps work, and they can correct it before it repeats. Use `references/finding-deals.md` and `references/real-deal-rules.md`.
@@ -41,7 +43,8 @@ If you have no scheduler, say so. Offer a repeating calendar reminder that holds
 Avoid: [list]. Diet: [ ]. Budget: [ ]. Usual tip: [ ].
 Use my connected apps directly: [food apps, plus calendar or health app if agreed].
 Search each app widely, compare the same restaurants across apps, and get in-store prices
-from the restaurant's own site. Check every order with check_deals from Real Deal Meals.
+from the restaurant's own site. Use the Real Deal Meals skills, and check every
+order with their check_deals calculator, not in your head.
 A deal means the whole app bill, with fees, tax and tip, is lower than the restaurant's.
 Tell me: [the format they liked in the first run].
 If nothing beats the restaurant: [stay quiet / say so in one line].

@@ -168,12 +168,45 @@ test('health targets: training days, salt and fiber', async () => {
   assert.ok(avg(low) < avg(plain) && avg(low) < 1450, `${avg(low)} ${avg(plain)}`);
   assert.match((await call('make_meal_plan', { days: 1, meals: ['dinner'], only_my_meals: true, sodium_mg: 1500, home_meals: [{ name: 'Ramen', meals: ['dinner'], cost_per_serving: 2, calories: 700, protein_g: 20, fiber_g: 3, sodium_mg: 2400 }] })).t, /Over the sodium limit of 1500 mg a day on every day/);
 });
+test('pickup orders keep every fee that is given, and say when one is not', async () => {
+  const p = fees => check({ mode: 'pickup', fees: { tax_percent: 0, ...fees } });
+  assert.match(await p({ service_fee: 1.5 }), /1\. REAL DEAL: .*\$3\.00 less[\s\S]*service \$1\.50/);
+  assert.match(await p({ service_fee: 1.5, small_order_fee: 2, other_fees: 0.5 }), /ABOUT THE SAME|\$0\.50 less/);
+  assert.match(await p({ service_fee_percent: 20 }), /service \$3\.00/);
+  assert.match(await p({}), /REAL DEAL, IF PICKUP HAS NO SERVICE FEE[\s\S]*only if fees are under \$4\.50/);
+  assert.match(await p({ service_fee: 0, driver_tip: 4 }), /REAL DEAL: [\s\S]*driver tip you gave were not counted/);
+});
+test('every number given is in the total: 600 random orders added up separately', async () => {
+  let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647, m = x => Math.round(rnd() * x * 100) / 100, r2 = n => Math.round((n + 1e-9) * 100) / 100;
+  for (let k = 0; k < 100; k++) {
+    const orders = Array.from({ length: 6 }, (_, i) => ({ app: 'DoorDash', restaurant: `Place ${i}x`, mode: rnd() < 0.5 ? 'pickup' : 'delivery', ...src,
+      items: Array.from({ length: 1 + Math.floor(rnd() * 3) }, (_, j) => ({ name: 'Dish ' + j, quantity: 1 + Math.floor(rnd() * 3), app_price: 5 + m(20), store_price: 5 + m(18) })),
+      offers: [{ type: 'percent_off', value: Math.ceil(rnd() * 60), max_discount: 1 + m(20), minimum_order: m(40) }], store_tip: rnd() < 0.3 ? m(3) : 0,
+      fees: { service_fee: m(5), delivery_fee: m(6), small_order_fee: rnd() < 0.3 ? m(3) : 0, other_fees: rnd() < 0.3 ? m(2) : 0, tax_percent: m(12), driver_tip: m(6) } }));
+    const { t } = await call('check_deals', { orders });
+    for (const o of orders) {
+      const f = o.fees, [p] = o.offers, sum = key => r2(o.items.reduce((s, i) => s + i.quantity * i[key], 0)), list = sum('app_price'), shop = sum('store_price');
+      const food = r2(list - (list >= p.minimum_order ? r2(Math.min(list * p.value / 100, p.max_discount)) : 0));
+      const app = food + r2(food * f.tax_percent / 100) + f.service_fee + f.small_order_fee + f.other_fees + (o.mode === 'pickup' ? 0 : f.delivery_fee + f.driver_tip), store = shop + r2(shop * f.tax_percent / 100) + o.store_tip;
+      const b = t.split('\n\n## ').find(x => x.includes(o.restaurant)), got = [/In the app: \*\*\$([\d,.]+)/, /In the restaurant: \*\*\$([\d,.]+)/].map(re => Number(re.exec(b)[1].replace(',', '')));
+      assert.ok(Math.abs(got[0] - app) < 0.021 && Math.abs(got[1] - store) < 0.021, `${b}\nwant ${app} and ${store}\n${JSON.stringify(o)}`);
+    }
+  }
+});
+test('a misspelled field is refused, not dropped', async () => {
+  for (const o of [{ offers: [{ type: 'percent_off', value: 50, cap: 5 }] }, { fees: { service: 4 } }, { items: [{ name: 'Bowl', price: 15, store_price: 12 }] }]) {
+    const bad = await call('check_deals', { orders: [{ ...bowl, ...o }] }).catch(e => ({ bad: true, t: e.message }));
+    assert.ok(bad.bad); assert.match(bad.t, /is not a field here/);
+  }
+});
 test('the connector serves every skill, complete and unchanged', async () => {
   const { skills: listed, invalid = [] } = await new SkillsClient(c).list(); assert.equal(invalid.length, 0);
   assert.deepEqual(listed.map(x => x.frontmatter.name).sort(), ['check-food-deal', 'find-real-food-deals', 'food-deal-routine', 'healthy-food-deals', 'meal-plan-from-deals']);
   for (const x of listed) {
     const r = (await c.readResource({ uri: x.uri })).contents[0].text, name = x.frontmatter.name;
-    assert.equal(r, readFileSync(new URL(`../../plugin/skills/${name}/SKILL.md`, import.meta.url), 'utf8'));
+    const own = s => s.replace(/## Use the calculator[\s\S]*?\n(?=## )/, ''); // the connector does the math itself, so that part differs
+    assert.equal(own(r), own(readFileSync(new URL(`../../plugin/skills/${name}/SKILL.md`, import.meta.url), 'utf8')));
+    assert.match(r, /## Use the calculator\n\nDo the price math with this connector/); assert.doesNotMatch(r, /deals\.js/);
     const have = x.resources.map(f => f.uri.slice(`skill://${name}/`.length));
     for (const [, ref] of r.matchAll(/`(references\/[\w-]+\.md)`/g)) assert.ok(have.includes(ref), `${name} points to ${ref}`);
     for (const h of have.filter(h => h !== 'SKILL.md')) assert.ok(r.includes(h), `${name} never mentions ${h}`);

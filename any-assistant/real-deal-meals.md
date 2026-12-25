@@ -67,7 +67,7 @@ Someone has an order or an offer in front of them. Give a straight answer, with 
 1. **Read what they gave you.** Copy numbers exactly. If a screenshot cuts something off, say what is missing.
 2. **Fill gaps from the connected app** if there is one: item prices, fees, offer terms. The part "Reaching the food apps" explains how.
 3. **Get in-store prices** for the same items and branch from the restaurant's own site, a menu photo or the person.
-4. **Run `check_deals`**, even for one simple order. It works out caps, tax, tip and markup, and says what is still missing.
+4. **Run `check_deals`** with the calculator, even for one simple order. Take the totals in your answer from its result.
 5. **Try the easy fixes** before you answer: pickup, a different dish, another app. Look up the same restaurant in every other food app they have connected, and compare its prices and offers. The tool lists the changes that help.
 
 If in-store prices cannot be found, do not guess and do not give up. Give the break-even: "This is a deal only if the same food costs more than $X at the restaurant." They can often answer that from memory.
@@ -130,7 +130,7 @@ Use what they already have connected. Each one is optional. Say what you would l
 1. Settle the inputs in one message. If they say "just do it", ask only about allergies, people and place.
 2. Find deals with the part "Finding deals: the full search", and search as widely as it says: several kinds of food on every app, not one general search. A week needs good offers from different places, and the best ones are often from places the first search leaves out. For a plan, look for food that keeps: bowls, curries, roast chicken, trays. A deal that gives two meals is worth more here. You need about as many good orders as takeout meals, plus two spare.
 3. Check them with `check_deals`. Only real deals go in the plan.
-4. Call `make_meal_plan` with the settings above. For each deal give `servings` (how many meals it makes for one person), nutrition estimates and `contains` for allergens. With no such tool or script, build it by hand: put the deals on the right nights, fill the rest with simple home meals they would eat, then add up the cost and each day's calories.
+4. Run `make_meal_plan` with the settings above, even for a few days. It adds up the cost, each day's calories and one grocery list, and keeps allergens out. For each deal give `servings` (how many meals it makes for one person), nutrition estimates and `contains` for allergens. If you cannot run it, build the plan by hand: put the deals on the right nights, fill the rest with simple home meals they would eat, then add up the cost and each day's calories.
 5. Read the result as they would. Is takeout on the right nights? Is the same thing on twice in a row? Is a day far off its target? Fix it with `change_meal_plan` before you show it.
 6. Show it, then ask what they would swap. Keep the plan data so you can change it. Do not show it to them.
 
@@ -272,7 +272,8 @@ If you have no scheduler, say so. Offer a repeating calendar reminder that holds
 Avoid: [list]. Diet: [ ]. Budget: [ ]. Usual tip: [ ].
 Use my connected apps directly: [food apps, plus calendar or health app if agreed].
 Search each app widely, compare the same restaurants across apps, and get in-store prices
-from the restaurant's own site. Check every order with check_deals from Real Deal Meals.
+from the restaurant's own site. Use the Real Deal Meals skills, and check every
+order with their check_deals calculator, not in your head.
 A deal means the whole app bill, with fees, tax and tip, is lower than the restaurant's.
 Tell me: [the format they liked in the first run].
 If nothing beats the restaurant: [stay quiet / say so in one line].
@@ -337,7 +338,7 @@ The size of a discount says nothing by itself. A 40% offer on a menu marked up 3
 
 Try these in order. They change the answer most often.
 
-1. **Pickup instead of delivery.** It usually removes the delivery fee and the driver tip. Check that the offer also works for pickup.
+1. **Pickup instead of delivery.** It removes the delivery fee and the driver tip. Check that the offer also works for pickup, and whether the app still charges a service fee.
 2. **Hit the sweet spot of the offer.** For a percentage with a cap, the best food total is the cap divided by the percentage: 40% up to $16 is best at $40. For money off, stay just above the minimum.
 3. **Pick the dishes with the smallest markup.** Markup differs by dish on the same menu.
 4. **Same restaurant, other app.** Prices, fees and offers differ.

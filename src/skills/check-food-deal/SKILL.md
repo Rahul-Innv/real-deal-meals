@@ -17,12 +17,14 @@ Someone has an order or an offer in front of them. Give a straight answer, with 
 | **Past orders**: "am I overpaying" | Order history from the connected apps, in-store prices for the usual dishes | What they paid above in-store, the usual reason, and what to change |
 | **A membership**: DashPass, Uber One, Grubhub+ | Monthly price, orders a month, usual fees with and without it | Whether it saves more than it costs. Check first whether a card or subscription already gives it to them |
 
+<!-- calculator -->
+
 ## Steps for one order
 
 1. **Read what they gave you.** Copy numbers exactly. If a screenshot cuts something off, say what is missing.
 2. **Fill gaps from the connected app** if there is one: item prices, fees, offer terms. `references/reaching-the-apps.md` explains how.
 3. **Get in-store prices** for the same items and branch from the restaurant's own site, a menu photo or the person.
-4. **Run `check_deals`**, even for one simple order. It works out caps, tax, tip and markup, and says what is still missing.
+4. **Run `check_deals`** with the calculator, even for one simple order. Take the totals in your answer from its result.
 5. **Try the easy fixes** before you answer: pickup, a different dish, another app. Look up the same restaurant in every other food app they have connected, and compare its prices and offers. The tool lists the changes that help.
 
 If in-store prices cannot be found, do not guess and do not give up. Give the break-even: "This is a deal only if the same food costs more than $X at the restaurant." They can often answer that from memory.

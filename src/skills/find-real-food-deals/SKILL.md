@@ -24,6 +24,8 @@ Three things are essential: **where they are, how many people, and what they can
 | On the way home | They will collect it | Pickup only, near their route, no tip or delivery fee |
 | Group | Five or more people | Larger totals, so look for big minimums and catering menus. Give the price per person |
 
+<!-- calculator -->
+
 ## Steps
 
 Start with the apps that are already connected and use their tools directly. `references/reaching-the-apps.md` covers what to look for, apps that are not connected, and how to behave in someone's account.

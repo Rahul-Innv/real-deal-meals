@@ -87,11 +87,22 @@ Grok can make a skill from a file you upload. Add [real-deal-meals.md](https://g
 
 Add [real-deal-meals.md](https://github.com/Rahul-Innv/real-deal-meals/raw/main/any-assistant/real-deal-meals.md) to a chat and ask your question. It has all five skills in one file. A link to it is not enough, because some assistants can't open links.
 
-### Codex, Cursor, Gemini CLI and other coding tools
+### Codex
+
+    codex plugin marketplace add Rahul-Innv/real-deal-meals
+    codex plugin add real-deal-meals@real-deal-meals
+
+### Gemini CLI
+
+    gemini skills install https://github.com/Rahul-Innv/real-deal-meals.git --path plugin/skills
+
+### Cursor and other coding tools
 
     npx skills add Rahul-Innv/real-deal-meals
 
-The steps for ChatGPT, Gemini and Grok come from their own help pages, and we have not tried them all yet. The [roadmap](ROADMAP.md) shows what has been tested. If a step looks different for you, please [tell us](https://github.com/Rahul-Innv/real-deal-meals/issues).
+Cursor teams can also import this repository as a team marketplace.
+
+The steps for the ChatGPT, Gemini and Grok apps come from their own help pages, and we have not tried them all yet. The [roadmap](ROADMAP.md) shows what has been tested. If a step looks different for you, please [tell us](https://github.com/Rahul-Innv/real-deal-meals/issues).
 
 ## Connect your apps
 

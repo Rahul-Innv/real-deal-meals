@@ -45,9 +45,10 @@
     }
 
     const food = cents(list - off);
-    const service = pickup ? 0 : cents(list * pos(fees.servicePct) / 100);
+    // Pickup has no delivery fee or driver tip. Some apps still charge the other fees, so those always count.
+    const service = cents(list * pos(fees.servicePct) / 100);
     const delivery = pickup || freeDelivery ? 0 : pos(fees.delivery);
-    const small = pickup ? 0 : pos(fees.small);
+    const small = pos(fees.small);
     const other = pos(fees.other);
     const tax = cents(food * taxRate);
     const tip = pickup ? 0 : pos(o.tip);
@@ -105,6 +106,8 @@
     n.total = '';
     return n;
   }
+  // The same order collected in person, before anyone has looked at its fees.
+  const asPickup = o => { const n = clone(o); n.mode = 'pickup'; n.total = ''; n.fees = { ...n.fees, servicePct: '', small: '' }; return n; };
   function tweaks(o) {
     const base = calc(o);
     if (!base.lines.length || base.missing.length || base.noApp.length) return [];
@@ -113,10 +116,7 @@
       const r = calc(n), gain = cents(r.diff - base.diff);
       if (gain >= 0.25 && (r.diff >= 0 || gain >= 0.3 * -base.diff)) out.push({ kind, label, order: n, diff: r.diff, gain, verdict: r.verdict, total: r.app.total });
     };
-    if (o.mode !== 'pickup') {
-      const n = clone(o); n.mode = 'pickup'; n.total = '';
-      add('pickup', 'Pick it up yourself', n);
-    }
+    if (o.mode !== 'pickup') add('pickup', 'Pick it up yourself', asPickup(o));
     for (const u of base.unmet) {
       if (u.why === 'second') {
         const n = clone(src), it = n.items.find(x => x.id === u.item);
@@ -178,7 +178,7 @@
 
   // Discount needed on a given restaurant bill, at a given menu markup, with these fees.
   function discountNeeded(o, storeFood, markup, mode) {
-    const n = { ...blank(), ...clone(o), mode, promos: [], total: '', giftPct: '', credit: '',
+    const n = { ...blank(), ...(mode === 'pickup' && o.mode !== 'pickup' ? asPickup(o) : clone(o)), mode, promos: [], total: '', giftPct: '', credit: '',
       items: [{ id: 'x', name: 'x', qty: 1, app: storeFood * (1 + markup), store: storeFood }] };
     return calc(n).extraOff;
   }
