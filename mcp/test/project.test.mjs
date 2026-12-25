@@ -42,6 +42,8 @@ test('every skill shows a calculator command that works as written', () => {
     const md = read(`plugin/skills/${s}/SKILL.md`), m = md.match(/scripts\/deals\.js (\w+) <<'JSON'\n([\s\S]+?)\nJSON\n/);
     assert.ok(m, s); assert.ok(!md.includes('<!--'), s);
     const r = spawnSync(process.execPath, [at(`plugin/skills/${s}/scripts/deals.js`), m[1]], { input: m[2], encoding: 'utf8' });
+    const fields = JSON.parse(spawnSync(process.execPath, [at(`plugin/skills/${s}/scripts/deals.js`), 'check_deals', '--inputs'], { encoding: 'utf8' }).stdout).properties.orders.items.properties.fees.properties;
+    for (const [, k] of md.match(/^- Names for `fees`: .*$/m)[0].slice(18).matchAll(/`(\w+)`/g)) assert.ok(fields[k], k);
     assert.equal(r.status, 0, r.stderr); assert.match(r.stdout, /\$4\.85 less/); assert.match(r.stdout, /\$25\.44/);
   }
   assert.ok(!/<!--|deals\.js/.test(read('any-assistant/real-deal-meals.md')));

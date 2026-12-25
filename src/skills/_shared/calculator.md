@@ -12,6 +12,7 @@ JSON
 ```
 
 - Leave out any number you do not know. Do not guess it or send 0. The result says what is missing.
+- Names for `fees`: `service_fee`, `delivery_fee`, `small_order_fee`, `other_fees`, `tax` (money) or `tax_percent`, `driver_tip`, `checkout_total`. A misspelled name is refused.
 - Compare several orders in one run by adding them to `orders`.
 - `best_order`, `make_meal_plan` and `change_meal_plan` work the same way. Add `--inputs` after a name to see its fields.
 - If the Real Deal Meals connector is on, use its tools with the same names instead.
