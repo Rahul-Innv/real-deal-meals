@@ -1,0 +1,11 @@
+node_modules/
+.netlify/
+*.log
+.DS_Store
+.env*
+# Made by build.mjs
+mcp/.build/
+mcp/skills.generated.mjs
+mcp/netlify/server.bundle.mjs
+mcp/public/skills/
+mcp/public/real-deal-meals.md

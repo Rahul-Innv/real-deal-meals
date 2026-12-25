@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Real deal meals: food deal skills for your assistant</title>
+<meta name="description" content="Connect Claude, ChatGPT or Gemini and find food orders that cost less than going to the restaurant.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 28'%3E%3Cpath d='M2 1h20v25l-3.3-2.6L15.3 26 12 23.4 8.7 26l-3.4-2.6L2 26z' fill='%23f6b60d'/%3E%3Cpath d='M6.5 8h11M6.5 12.5h11M6.5 17h6' stroke='%2322160a' stroke-width='2.2'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,400..800&display=swap">
+<style>
+:root{color-scheme:light dark;--band:light-dark(#f6b60d,#3a2908);--bandink:light-dark(#22160a,#ffe9b5);--bg:light-dark(#fff,#17110b);--ink:light-dark(#22160a,#f7ecd9);--soft:light-dark(#fff4d6,#241a0e);--btn:light-dark(#22160a,#f6b60d);--btnink:light-dark(#fff,#22160a)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Archivo,"Helvetica Neue",Arial,sans-serif}
+h1,h2,h3{font-stretch:78%;font-weight:800;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(36px,5vw,58px)}h2{font-size:30px}h3{font-size:22px}
+p{margin:0;max-width:60ch}a{color:inherit}
+header,section,footer{padding:clamp(28px,4vw,56px) max(5vw,18px,calc((100vw - 1100px)/2))}
+header{background:var(--band);color:var(--bandink);display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(28px,5vw,64px);align-items:center}
+.say{display:grid;gap:18px}
+.url{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch}
+.url code{flex:1 1 260px;font:600 16px/1.4 ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere;background:var(--bg);color:var(--ink);border-radius:6px;padding:12px 14px;user-select:all}
+button{font:inherit;font-weight:700;min-height:48px;min-width:104px;padding:9px 18px;border-radius:6px;border:0;background:var(--btn);color:var(--btnink);cursor:pointer}
+:focus-visible{outline:3px solid light-dark(#1b5fd0,#9cc4ff);outline-offset:2px}
+.receipt{color:#22160a;background:#fffdf7;padding:22px clamp(16px,2.4vw,26px) 36px;font-variant-numeric:tabular-nums;width:100%;max-width:440px;justify-self:center;--t:12px;-webkit-mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50% 100%/calc(2*var(--t)) 100%;mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50% 100%/calc(2*var(--t)) 100%}
+table{border-collapse:collapse;width:100%;font-size:16px}caption{font-size:14px;text-align:start;padding-bottom:10px}
+th{font-weight:400;text-align:start}td,thead th:not(:first-child){text-align:end}thead th{font-weight:700;border-bottom:2px solid #22160a;padding-bottom:6px}
+tbody th,td{padding-block:4px}tfoot th,tfoot td{font-weight:800;font-size:22px;font-stretch:80%;border-top:2px dashed #22160a;padding-top:10px}
+.yes{color:#0f6b3c;font-weight:700;padding-top:14px}
+section{display:grid;gap:22px}.soft{background:var(--soft)}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(24px,4vw,48px)}
+.three>div{display:grid;gap:10px;align-content:start}
+ol,ul{margin:0;padding-inline-start:1.2em;display:grid;gap:7px;max-width:62ch}.small{font-size:15px}
+.skills{list-style:none;padding:0;gap:0;max-width:none}.skills li{display:grid;grid-template-columns:minmax(0,14rem) minmax(0,1fr) auto;gap:6px clamp(18px,3vw,40px);align-items:start;padding-block:16px;border-top:1px solid light-dark(#22160a40,#f7ecd940)}.skills a{font-weight:700;padding-block:10px;margin-block:-10px}.ask{font-weight:600}.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(max-width:820px){header,.three,.skills li{grid-template-columns:minmax(0,1fr)}.receipt{justify-self:start}}
+</style>
+</head>
+<body>
+<header>
+  <div class="say">
+    <h1>Food orders that cost less than going there</h1>
+    <p>Real deal meals is a set of skills for Claude, ChatGPT and Gemini. Your assistant searches the food apps you already connected. The skills show it how to find offers that beat the restaurant’s own prices, and how to plan your meals around them.</p>
+    <p>Add this address to your assistant:</p>
+    <div class="url"><code id="url">/mcp</code><button type="button" id="copy">Copy</button></div>
+  </div>
+  <div class="receipt">
+    <table>
+      <caption>Example with made-up prices</caption>
+      <thead><tr><th scope="col">Two burrito bowls</th><th scope="col">App</th><th scope="col">Restaurant</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Food</th><td>$32.90</td><td>$25.90</td></tr>
+        <tr><th scope="row">Buy one, get one</th><td>-$16.45</td><td></td></tr>
+        <tr><th scope="row">Service fee</th><td>$3.00</td><td></td></tr>
+        <tr><th scope="row">Tax</th><td>$1.36</td><td>$2.14</td></tr>
+        <tr><th scope="row">Driver tip</th><td>$4.00</td><td></td></tr>
+      </tbody>
+      <tfoot><tr><th scope="row">Total</th><td>$24.81</td><td>$28.04</td></tr></tfoot>
+    </table>
+    <p class="yes">Real deal: $3.23 less than the restaurant</p>
+  </div>
+</header>
+
+<section>
+  <h2>Five skills</h2>
+  <ul class="skills">
+    <li><h3>Find real deals</h3><div><p class="ask">“Best deal for dinner for two near me tonight?”</p><p>Searches every food app you have and ranks the orders that cost less than going there.</p></div><a href="skills/find-real-food-deals.zip" download>Download<span class="vh"> Find real deals</span></a></li>
+    <li><h3>Check a deal</h3><div><p class="ask">“Is this a good deal?” with a screenshot</p><p>Compares the whole bill both ways. Also checks past orders and memberships.</p></div><a href="skills/check-food-deal.zip" download>Download<span class="vh"> Check a deal</span></a></li>
+    <li><h3>Plan my meals</h3><div><p class="ask">“Plan our week under $200. Check my calendar for busy nights.”</p><p>Gives you the days, the orders to place and a grocery list. Has versions for work lunches, families, tight budgets and training.</p></div><a href="skills/meal-plan-from-deals.zip" download>Download<span class="vh"> Plan my meals</span></a></li>
+    <li><h3>Fit my health goals</h3><div><p class="ask">“What can I still eat today? Use my health app.”</p><p>Turns your goals into food targets, then finds real deals that fit.</p></div><a href="skills/healthy-food-deals.zip" download>Download<span class="vh"> Fit my health goals</span></a></li>
+    <li><h3>Set a routine</h3><div><p class="ask">“Do this for me every Sunday.”</p><p>Runs a plan or a deal search on the days you choose.</p></div><a href="skills/food-deal-routine.zip" download>Download<span class="vh"> Set a routine</span></a></li>
+  </ul>
+  <p class="small">Each download is one skill as a .zip file. Every skill works on its own. <a href="skills/real-deal-meals-plugin.zip" download>Download all five as a Claude plugin</a>.</p>
+</section>
+
+<section class="soft">
+  <h2>Set it up</h2>
+  <div class="three">
+    <div><h3>Claude</h3><ol><li>Open Customize, then Connectors.</li><li>Choose Add custom connector.</li><li>Paste the address above and choose Add. There is no sign-in.</li></ol><p class="small">On Pro, Max and Ultra the skills come with the connector. On other plans, also upload the skills under Customize, then Skills.</p></div>
+    <div><h3>ChatGPT</h3><ol><li>Open Plugins and select the plus button.</li><li>Choose Add custom MCP server.</li><li>Paste the address and choose No authentication.</li></ol><p class="small">If your plan has a Skills tab under Plugins, upload the skills there. If not, the connector carries a short version of the same steps.</p></div>
+    <div><h3>Gemini</h3><ol><li>On a computer, open gemini.google.com and find Skills.</li><li>Choose Create, then Upload, and pick one skill .zip at a time.</li><li>To add the connector, open Settings, Connected Apps, then Custom apps, and paste the address.</li></ol><p class="small">Google limits custom apps to adults in the US, in English, with activity saving on.</p></div>
+  </div>
+  <p class="small">Menus change and differ by plan. On a work account, an admin may need to allow this.</p>
+</section>
+
+<section>
+  <h2>Connect the rest</h2>
+  <p>The skills use whatever you have connected to your assistant: Uber Eats, DoorDash, Grubhub, your calendar, a health app or a grocery app. For a food app you haven’t connected, choose how to share it.</p>
+  <div class="three">
+    <div><h3>Add a connector</h3><ul><li>Uber Eats: the official connector is in Claude’s directory. It shows restaurants and menus.</li><li>DoorDash: its own tool is <a href="https://github.com/doordash-oss/doordash-cli">dd-cli</a>. It has a waitlist and needs an assistant that can run commands.</li><li>Grubhub: we found no official one. <a href="https://github.com/aserper/grubhub-mcp">grubhub-mcp</a> is a community server that reads menus without signing in.</li></ul></div>
+    <div><h3>Use your browser</h3><ul><li>If your assistant can use your browser or computer, tell it to open the app’s website.</li><li>Sign in yourself. Don’t give it your password.</li><li>It reads up to the checkout screen and stops there.</li></ul></div>
+    <div><h3>Paste or screenshot</h3><ul><li>Send the menu and the checkout screen.</li><li>This works in every assistant.</li></ul></div>
+  </div>
+  <p class="small">Community servers aren’t made by the apps. If you sign in to one, it can act on your account and place real orders, and using it may break the app’s terms.</p>
+</section>
+
+<section class="soft">
+  <h2>Good to know</h2>
+  <ul>
+    <li>It works in any city. Your assistant asks where you are and what you like.</li>
+    <li>It never guesses. If a fee or an in-store price is missing, it says so and gives the price that would make it a deal.</li>
+    <li>In-store prices have to come from the restaurant, not from a delivery app.</li>
+    <li>Health data stays with your assistant. The skills pass on only plain targets, such as calories or a salt limit.</li>
+    <li>The connector keeps no accounts and stores nothing you send. It can’t place orders or see your app logins. Your assistant orders only if you tell it to.</li>
+    <li>Nutrition and home cooking costs are estimates. For a serious allergy, check with the restaurant.</li>
+  </ul>
+  <p class="small">Independent project. Not connected with Uber Eats, DoorDash, Grubhub, Anthropic, OpenAI or Google.</p>
+</section>
+<script>
+const url = location.origin + '/mcp', el = document.getElementById('url'), b = document.getElementById('copy');
+el.textContent = url;
+b.onclick = async () => { try { await navigator.clipboard.writeText(url); b.textContent = 'Copied'; } catch { getSelection().selectAllChildren(el); b.textContent = 'Selected'; } setTimeout(() => { b.textContent = 'Copy'; }, 2000); };
+</script>
+</body>
+</html>

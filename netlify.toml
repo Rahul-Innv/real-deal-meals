@@ -1,0 +1,11 @@
+# For anyone who wants to host their own copy of the connector.
+[build]
+  command = "npm ci --prefix mcp && npm run build --prefix mcp"
+  publish = "mcp/public"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+[functions]
+  directory = "mcp/netlify/functions"
+  node_bundler = "esbuild"
