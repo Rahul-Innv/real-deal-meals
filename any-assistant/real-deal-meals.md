@@ -358,7 +358,7 @@ Do not use delivery apps, coupon sites, old review photos or your own memory of 
 Use the first of these that you have:
 
 1. The **Real Deal Meals connector**: `check_deals`, `best_order`, `make_meal_plan`, `change_meal_plan`.
-2. By hand, using the two bills above. Write out every line for both sides.
+2. By hand, using the two bills above. Write out every line for both sides. Work out app tax on the food price after the offer, unless the checkout shows a different amount.
 
 The tools matter because fees, caps and tax interact, and a mental estimate often calls a losing order a deal. Leave unknown numbers out instead of guessing or sending 0.
 
@@ -391,6 +391,8 @@ Ask once which way they prefer, and offer only what you can do here:
 - **Skip it.**
 
 With a browser or computer, let them handle sign-in, codes and robot checks. Never ask for or type a password.
+
+A signed-out page hides most fees and some offer terms, and an offer can look better than it is. Say what you could not see, give the highest fee at which the order is still a deal, and ask them to sign in or send the checkout screen if that decides the answer.
 
 ### Staying safe in their account
 

@@ -45,6 +45,6 @@ Use the first of these that you have:
 
 1. The **Real Deal Meals connector**: `check_deals`, `best_order`, `make_meal_plan`, `change_meal_plan`.
 2. If this skill has a `scripts` folder and you can run code: `node scripts/deals.js check_deals < orders.json`. It takes the same inputs. Add `--inputs` after the tool name to see them.
-3. By hand, using the two bills above. Write out every line for both sides.
+3. By hand, using the two bills above. Write out every line for both sides. Work out app tax on the food price after the offer, unless the checkout shows a different amount.
 
 The tools matter because fees, caps and tax interact, and a mental estimate often calls a losing order a deal. Leave unknown numbers out instead of guessing or sending 0.

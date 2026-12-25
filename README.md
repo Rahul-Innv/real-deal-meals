@@ -4,11 +4,13 @@ Free skills that help your AI assistant find food app orders that cost **less th
 
 Works with Claude, ChatGPT, Gemini and other assistants, in any city, with the food and health apps you connect.
 
-> "Best deal for dinner for two near me tonight?"
+> "Find me a real deal on Thai food in Austin. 2 of us, pickup is fine."
 >
-> **2 chicken burrito bowls, pickup on DoorDash: $17.81.** The same food is $28.04 at the restaurant, so you save $10.23.
+> **Pad thai and pad see eew from Thai Kitchen, pickup on Uber Eats: about $25.44 with tax.** The same food is about $30.29 on the restaurant's own ordering page, so you save about $4.85. Uber Eats charges about 5% more per dish, but its 20% offer more than covers that.
 
-That example uses made-up prices. A big discount is often not a deal. Menu prices in the apps can be higher, and fees and tip come on top. These skills compare the whole bill both ways.
+That is from a real test on December 25, 2026, using public menu pages without signing in. It also told the person to check that the offer and any fees matched at checkout. Prices and offers change.
+
+A big discount is often not a deal. Menu prices in the apps can be higher, and fees and tip come on top. These skills compare the whole bill both ways.
 
 ## The five skills
 
@@ -25,13 +27,13 @@ That example uses made-up prices. A big discount is often not a deal. Menu price
 ### Claude
 
 1. Open **Plugins**, then **Add**, then **Add marketplace**.
-2. Type `OWNER/REPO` and add **real-deal-meals**.
+2. Type `Rahul-Innv/real-deal-meals` and add **real-deal-meals**.
 
-If you don't see that option, download the [plugin .zip](https://github.com/OWNER/REPO/raw/main/downloads/real-deal-meals-plugin.zip) and choose **Upload plugin**. Skills need code execution to be on (Settings, Capabilities).
+If you don't see that option, download the [plugin .zip](https://github.com/Rahul-Innv/real-deal-meals/raw/main/downloads/real-deal-meals-plugin.zip) and choose **Upload plugin**. Skills need code execution to be on (Settings, Capabilities).
 
 In Claude Code:
 
-    /plugin install real-deal-meals --marketplace OWNER/REPO
+    /plugin install real-deal-meals --marketplace Rahul-Innv/real-deal-meals
 
 ### ChatGPT
 
@@ -48,11 +50,11 @@ No Skills tab? Use the one-file version below.
 
 ### Any other assistant, or a free plan without skills
 
-Download [real-deal-meals.md](https://github.com/OWNER/REPO/raw/main/any-assistant/real-deal-meals.md), add the file to a chat, and ask your question. It has all five skills in one file.
+Download [real-deal-meals.md](https://github.com/Rahul-Innv/real-deal-meals/raw/main/any-assistant/real-deal-meals.md), add the file to a chat, and ask your question. It has all five skills in one file.
 
 ### Codex, Cursor, Gemini CLI and other coding tools
 
-    npx skills add OWNER/REPO
+    npx skills add Rahul-Innv/real-deal-meals
 
 ## Connect your apps
 
@@ -90,7 +92,7 @@ Nutrition and home cooking costs are estimates. This is not medical advice. For 
 
 The skills do the price math themselves. If your assistant can use custom connectors but not skills, you can host the same tools as an MCP server:
 
-[![Deploy to Netlify](https://www.netlify.com/img/deploy/button.svg)](https://app.netlify.com/start/deploy?repository=https://github.com/OWNER/REPO)
+[![Deploy to Netlify](https://www.netlify.com/img/deploy/button.svg)](https://app.netlify.com/start/deploy?repository=https://github.com/Rahul-Innv/real-deal-meals)
 
 Then add `https://your-site.netlify.app/mcp` as a custom connector. It keeps no accounts and stores nothing. To run it on your computer (Node 22 or later):
 

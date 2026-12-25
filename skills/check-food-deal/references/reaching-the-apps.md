@@ -28,6 +28,8 @@ Ask once which way they prefer, and offer only what you can do here:
 
 With a browser or computer, let them handle sign-in, codes and robot checks. Never ask for or type a password.
 
+A signed-out page hides most fees and some offer terms, and an offer can look better than it is. Say what you could not see, give the highest fee at which the order is still a deal, and ask them to sign in or send the checkout screen if that decides the answer.
+
 ## Staying safe in their account
 
 - Read as far as the checkout screen and stop before the button that places the order.
