@@ -1,6 +1,7 @@
 ---
 name: food-deal-routine
 description: Sets up a repeating food routine on the person's own schedule, such as a weekly meal plan every Sunday, a dinner deal every afternoon, or an alert only when a real deal appears at a favorite place. Use this whenever someone wants food deals or meal plans daily, weekly, "every Sunday", "keep an eye on", "let me know when", or on autopilot, and also to change, pause or stop such a routine.
+license: MIT
 ---
 
 # Food deal routine

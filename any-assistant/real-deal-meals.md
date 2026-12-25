@@ -473,3 +473,5 @@ For: "what should I eat today".
 ### Healthier week
 For: "make it healthier", or eating to a health goal.
 `priority: healthy`. Use `sodium_mg` and `fiber_g` if they have targets. To change an existing plan, call `change_meal_plan` with `priority: healthy` and `keep` for the meals they like. Restaurant food is usually the saltiest part of the week, so choose the takeout with care.
+
+MIT License, copyright (c) 2026 Rahul-Innv and Real Deal Meals contributors. Source: https://github.com/Rahul-Innv/real-deal-meals

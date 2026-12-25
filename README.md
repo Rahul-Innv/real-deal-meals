@@ -1,8 +1,10 @@
 # Real Deal Meals
 
+[![Test](https://github.com/Rahul-Innv/real-deal-meals/actions/workflows/test.yml/badge.svg)](https://github.com/Rahul-Innv/real-deal-meals/actions/workflows/test.yml) [![MIT License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 Free skills that help your AI assistant find food app orders that cost **less than buying the same food at the restaurant**, and plan your meals around them.
 
-Works with Claude, ChatGPT, Gemini and other assistants, in any city, with the food and health apps you connect.
+Made for Claude, ChatGPT, Gemini, Grok and other assistants. Use it in any city, with the food and health apps you connect.
 
 > "Find me a real deal on Thai food in Austin. 2 of us, pickup is fine."
 >
@@ -12,17 +14,48 @@ That is from a real test on December 25, 2026, using public menu pages without s
 
 A big discount is often not a deal. Menu prices in the apps can be higher, and fees and tip come on top. These skills compare the whole bill both ways.
 
+```mermaid
+flowchart LR
+  A["App bill<br>menu price - offer<br>+ fees + tax + tip"] --> C{"Which is<br>lower?"}
+  B["Restaurant bill<br>its own price<br>+ tax"] --> C
+  C -- "App" --> D["Real deal"]
+  C -- "Restaurant" --> E["Not a deal,<br>and what would fix it"]
+  C -- "A number is missing" --> F["The price at which<br>it breaks even"]
+```
+
 ## The five skills
 
 | Skill | Ask something like | Versions |
 |---|---|---|
-| [Find real deals](skills/find-real-food-deals/SKILL.md) | "Best deal on ramen tonight?" | Deep search, quick look, one craving, one restaurant, favorites, group |
-| [Check a deal](skills/check-food-deal/SKILL.md) | "Is this a good deal?" with a screenshot | One order, one offer, past orders, a membership |
-| [Plan my meals](skills/meal-plan-from-deals/SKILL.md) | "Plan our week under $200" | Full week, busy nights, work lunches, tight budget, high protein, family, one day |
-| [Fit my health goals](skills/healthy-food-deals/SKILL.md) | "What can I still eat today?" | What's left today, macros, training day, less salt, steadier blood sugar |
-| [Set a routine](skills/food-deal-routine/SKILL.md) | "Do this every Sunday" | Weekly plan, dinner pick, lunch pick, deal watch |
+| [Find real deals](plugin/skills/find-real-food-deals/SKILL.md) | "Best deal on ramen tonight?" | Deep search, quick look, one craving, one restaurant, favorites, group |
+| [Check a deal](plugin/skills/check-food-deal/SKILL.md) | "Is this a good deal?" with a screenshot | One order, one offer, past orders, a membership |
+| [Plan my meals](plugin/skills/meal-plan-from-deals/SKILL.md) | "Plan our week under $200" | Full week, busy nights, work lunches, tight budget, high protein, family, one day |
+| [Fit my health goals](plugin/skills/healthy-food-deals/SKILL.md) | "What can I still eat today?" | What's left today, macros, training day, less salt, steadier blood sugar |
+| [Set a routine](plugin/skills/food-deal-routine/SKILL.md) | "Do this every Sunday" | Weekly plan, dinner pick, lunch pick, deal watch |
 
-## Add it to your assistant
+## Start now: paste this into any chat
+
+Nothing to download, no account and no setup. Use the copy button in the corner, paste it into Claude, ChatGPT, Gemini, Grok or any other assistant, and then ask your question.
+
+```text
+Help me find food app orders that truly cost less than buying the same food at the restaurant. Follow these rules for this whole chat.
+
+1. If I have not told you, ask in one message: where I am, how many people, foods to avoid, and which food apps I use.
+2. Look in every food app I have connected. For the others, use public menu pages, or ask me for screenshots of the menu and the checkout.
+3. Compare the whole bill both ways. App: food at app prices, minus the offer, plus every fee, tax on the food after the offer, and my usual driver tip. Restaurant: the same items at the restaurant's own prices, plus tax.
+4. Check each offer's minimum, cap, end date and who can use it. If the order is under the minimum, the offer is worth nothing.
+5. Take restaurant prices from the restaurant's own site or menu, never from a delivery app.
+6. Never guess a price or a fee. If one is missing, say so and give me the number at which the order breaks even.
+7. Try pickup, other dishes and other apps before you answer. Never lower the driver's tip to make a deal work.
+8. Start with the verdict and the exact difference between the two totals, then show both bills line by line. A difference under 50 cents or 2% is "about the same".
+9. Never place an order unless I say yes to that exact order. Never pass my health details to a food app.
+
+I may also ask you to plan my meals for a day or a week around real deals, or to fit my health goals.
+```
+
+This is the short version. For meal plans, health goals and routines, add the full skills below. Then you don't have to paste anything again.
+
+## Add the full skills
 
 ### Claude
 
@@ -41,20 +74,24 @@ In Claude Code:
 2. Choose **Create**, then **Upload from your computer**.
 3. Pick a skill .zip from [downloads](downloads). Add one skill at a time.
 
-No Skills tab? Use the one-file version below.
-
 ### Gemini
 
 1. On the **Skills** page, choose **Create**, then **Upload**.
 2. Pick a skill .zip from [downloads](downloads). Add one skill at a time. If the .zip is refused, unzip it and upload the folder.
 
-### Any other assistant, or a free plan without skills
+### Grok
 
-Download [real-deal-meals.md](https://github.com/Rahul-Innv/real-deal-meals/raw/main/any-assistant/real-deal-meals.md), add the file to a chat, and ask your question. It has all five skills in one file.
+Grok can make a skill from a file you upload. Add [real-deal-meals.md](https://github.com/Rahul-Innv/real-deal-meals/raw/main/any-assistant/real-deal-meals.md) to a chat and ask Grok to save it as a skill. Making your own skills may need a paid plan.
+
+### No skills in your plan?
+
+Add [real-deal-meals.md](https://github.com/Rahul-Innv/real-deal-meals/raw/main/any-assistant/real-deal-meals.md) to a chat and ask your question. It has all five skills in one file. A link to it is not enough, because some assistants can't open links.
 
 ### Codex, Cursor, Gemini CLI and other coding tools
 
     npx skills add Rahul-Innv/real-deal-meals
+
+The steps for ChatGPT, Gemini and Grok come from their own help pages, and we have not tried them all yet. The [roadmap](ROADMAP.md) shows what has been tested. If a step looks different for you, please [tell us](https://github.com/Rahul-Innv/real-deal-meals/issues).
 
 ## Connect your apps
 
@@ -72,9 +109,11 @@ For a food app you can't connect, the assistant can use your browser if it is ab
 | | Cost |
 |---|---|
 | These skills | Free and open source. No account, no server, no sign-up |
+| The paste-in version | Works in any chat, on any plan |
 | Claude | Skills work on every plan, including Free |
 | ChatGPT | The one-file version works on any plan that lets you add a file. The Skills tab depends on your plan |
 | Gemini | Skills work on free personal accounts |
+| Grok | Making your own skills may need a paid plan. The paste-in version does not |
 | Your food and health apps | Whatever you already pay them. A screenshot costs nothing |
 
 A deep search makes many requests, so on a free plan you may reach your message limit sooner. Say "quick look" to use fewer. Plans change, so check your assistant's own page if something looks different.
@@ -103,10 +142,12 @@ Then add `https://your-site.netlify.app/mcp` as a custom connector. It keeps no 
 
 ## Help improve it
 
-See [CONTRIBUTING.md](CONTRIBUTING.md). Real tests in your city are the most useful thing you can share.
+Real tests in your city are the most useful thing you can share. [Tell us how one went](https://github.com/Rahul-Innv/real-deal-meals/issues/new/choose), or see [CONTRIBUTING.md](CONTRIBUTING.md) to change something.
+
+[Roadmap](ROADMAP.md) · [Changes](CHANGELOG.md) · [Privacy](PRIVACY.md) · [Security](SECURITY.md) · [Code of conduct](CODE_OF_CONDUCT.md)
 
 ## License
 
-[MIT](LICENSE). Use it, change it, share it.
+[MIT](LICENSE). Use it, change it, share it. The skills hold no outside code. The connector's packages are listed in [third-party notices](THIRD-PARTY-NOTICES.md).
 
-Independent project. Not connected with Uber Eats, DoorDash, Grubhub, Anthropic, OpenAI or Google. Their names belong to them.
+Made by [Rahul-Innv](https://github.com/Rahul-Innv) and contributors. Independent project, not connected with Uber Eats, DoorDash, Grubhub, Anthropic, OpenAI, Google or xAI. Their names belong to them.

@@ -1,6 +1,7 @@
 ---
 name: check-food-deal
 description: Tells someone whether a food order, offer or membership is really a good deal, by comparing the full app bill with what the same food costs at the restaurant. Use this whenever someone shares a cart, checkout screen, receipt, promo code or screenshot from Uber Eats, DoorDash, Grubhub or a similar app, asks "is this a good deal", "is it cheaper to just go there", "am I overpaying", or whether DashPass, Uber One or Grubhub+ is worth it, and before you call any food offer a good deal yourself.
+license: MIT
 ---
 
 # Check a food deal

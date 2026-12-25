@@ -1,6 +1,7 @@
 ---
 name: healthy-food-deals
 description: Picks food app orders and meals that are both a real deal and a good fit for someone's health goals, using any health, fitness, nutrition, glucose or medical record app they have connected, a screenshot from one, or goals they type in. Use this whenever someone wants healthier takeout, food that fits their macros, calories, training, blood sugar or salt limit, asks what they can still eat today, or wants to connect a health app to their food orders or meal plan.
+license: MIT
 ---
 
 # Healthy food deals

@@ -1,0 +1,53 @@
+// Keeps the project ready to share: licenses, sizes, links and versions.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
+import { dirname, join, relative } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = fileURLToPath(new URL('../../', import.meta.url)), at = p => join(root, p), read = p => readFileSync(at(p), 'utf8');
+const walk = d => readdirSync(d, { withFileTypes: true }).flatMap(e => (['node_modules', '.git', '.build'].includes(e.name) ? [] : e.isDirectory() ? walk(join(d, e.name)) : [join(d, e.name)]));
+const plugin = walk(at('plugin')), skills = readdirSync(at('plugin/skills'));
+
+test('every package has a license that allows sharing', () => {
+  const ok = new Set(['MIT', 'ISC', 'Apache-2.0', 'BSD-2-Clause', 'BSD-3-Clause', '0BSD']);
+  const all = Object.entries(JSON.parse(read('mcp/package-lock.json')).packages).filter(([k]) => k);
+  assert.deepEqual(all.filter(([, p]) => !ok.has(p.license)).map(([k, p]) => `${k}: ${p.license}`), []);
+  const notices = read('THIRD-PARTY-NOTICES.md');
+  for (const [k, p] of all) if (!p.dev) { const n = k.replace('node_modules/', ''); assert.ok(notices.includes(n) || notices.includes('/' + n.split('/')[1]), `${n} is missing from THIRD-PARTY-NOTICES.md`); }
+});
+test('the installed skills hold only our own code, and carry the license', () => {
+  for (const s of skills) {
+    const js = read(`plugin/skills/${s}/scripts/deals.js`), from = [...js.matchAll(/^\/\/ (\S+\.m?js)$/gm)].map(m => m[1]);
+    assert.ok(from.length > 2); for (const f of from) assert.ok(existsSync(join(root, 'mcp', f)) && !f.includes('node_modules'), `${s} includes ${f}`);
+    assert.deepEqual([...new Set([...js.matchAll(/require\("([^"]+)"\)/g)].map(m => m[1]))], ['node:fs'], 'only reads its input');
+    assert.doesNotMatch(js, /\b(fetch|eval|writeFile\w*|child_process)\s*\(/);
+    assert.equal(read(`plugin/skills/${s}/LICENSE.txt`), read('LICENSE'));
+    assert.match(read(`plugin/skills/${s}/SKILL.md`), /^license: MIT$/m);
+  }
+  assert.equal(read('plugin/LICENSE'), read('LICENSE'));
+});
+test('the plugin stays inside the limits of the stores', () => {
+  assert.ok(plugin.length < 100);
+  for (const f of plugin) { assert.ok(statSync(f).size < 256 * 1024, `${relative(root, f)} is too large`); assert.ok(!readFileSync(f).includes(0), `${relative(root, f)} is not text`); }
+  assert.ok(read('plugin/README.md').split(/\s+/).length > 40);
+  const ui = JSON.parse(read('plugin/plugin.json')).extensions['com.openai'].interface;
+  assert.ok(ui.displayName.length <= 30 && ui.shortDescription.length <= 30 && ui.longDescription.length <= 4000);
+  assert.ok(ui.defaultPrompt.length <= 3 && ui.defaultPrompt.every(p => p.length <= 128));
+  assert.ok(existsSync(at('plugin/' + ui.logo)) && existsSync(at('plugin/' + ui.composerIcon)));
+});
+test('one version everywhere, and it is in the changelog', () => {
+  const v = JSON.parse(read('mcp/package.json')).version;
+  for (const f of ['plugin/plugin.json', 'plugin/.claude-plugin/plugin.json', 'mcp/package-lock.json']) assert.equal(JSON.parse(read(f)).version, v, f);
+  assert.ok(read('CHANGELOG.md').includes(`## [${v}] - `));
+});
+test('the paste-in text is the same in the README and fits any chat', () => {
+  const t = read('src/paste-in.txt').trim();
+  assert.ok(t.length < 2000); assert.ok(read('README.md').includes('```text\n' + t + '\n```')); assert.equal(read('any-assistant/paste-in.txt').trim(), t);
+});
+test('links between files work', () => {
+  for (const f of walk(root).filter(f => f.endsWith('.md') && !f.includes('/src/')))
+    for (const [, to] of readFileSync(f, 'utf8').replace(/```[\s\S]*?```/g, '').matchAll(/\]\((?!https?:|#|mailto:)([^)#\s]+)/g)) assert.ok(existsSync(join(dirname(f), to)), `${relative(root, f)} links to ${to}`);
+  const own = 'https://github.com/Rahul-Innv/real-deal-meals/';
+  for (const [, to] of read('README.md').matchAll(new RegExp(own + '(?:raw|blob)/main/([^)\\s"]+)', 'g'))) assert.ok(existsSync(at(to)), `README links to ${to}`);
+});

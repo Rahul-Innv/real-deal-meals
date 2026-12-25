@@ -1,6 +1,7 @@
 ---
 name: meal-plan-from-deals
 description: Builds a daily or weekly meal plan that mixes real food app deals with simple home meals, to fit a budget, diet, allergies, health goals and calendar, and returns the days, the orders to place and a grocery list. Use this whenever someone wants a meal plan, weekly menu, meal prep, "what should we eat this week", to cut food spending, or to decide which nights to order in, and also when they want to change a plan, make it healthier or cheaper, or swap a meal.
+license: MIT
 ---
 
 # Meal plan from real deals

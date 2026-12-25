@@ -2,7 +2,11 @@ node_modules/
 .netlify/
 *.log
 .DS_Store
-.env*
+# Secrets. Never commit these.
+.env
+.env.*
+*.pem
+*.key
 # Made by build.mjs
 mcp/.build/
 mcp/skills.generated.mjs

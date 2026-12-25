@@ -173,7 +173,7 @@ test('the connector serves every skill, complete and unchanged', async () => {
   assert.deepEqual(listed.map(x => x.frontmatter.name).sort(), ['check-food-deal', 'find-real-food-deals', 'food-deal-routine', 'healthy-food-deals', 'meal-plan-from-deals']);
   for (const x of listed) {
     const r = (await c.readResource({ uri: x.uri })).contents[0].text, name = x.frontmatter.name;
-    assert.equal(r, readFileSync(new URL(`../../skills/${name}/SKILL.md`, import.meta.url), 'utf8'));
+    assert.equal(r, readFileSync(new URL(`../../plugin/skills/${name}/SKILL.md`, import.meta.url), 'utf8'));
     const have = x.resources.map(f => f.uri.slice(`skill://${name}/`.length));
     for (const [, ref] of r.matchAll(/`(references\/[\w-]+\.md)`/g)) assert.ok(have.includes(ref), `${name} points to ${ref}`);
     for (const h of have.filter(h => h !== 'SKILL.md')) assert.ok(r.includes(h), `${name} never mentions ${h}`);
@@ -181,7 +181,7 @@ test('the connector serves every skill, complete and unchanged', async () => {
   }
 });
 test('the script inside the skills gives the same answers without the connector', async () => {
-  const run = (args, inp) => spawnSync(process.execPath, [fileURLToPath(new URL('../../skills/check-food-deal/scripts/deals.js', import.meta.url)), ...args], { input: inp && JSON.stringify(inp), encoding: 'utf8' });
+  const run = (args, inp) => spawnSync(process.execPath, [fileURLToPath(new URL('../../plugin/skills/check-food-deal/scripts/deals.js', import.meta.url)), ...args], { input: inp && JSON.stringify(inp), encoding: 'utf8' });
   const orders = { orders: [bowl, { ...bowl, fees: null }] };
   assert.equal(run(['check_deals'], orders).stdout.trim(), (await call('check_deals', orders)).t.trim());
   assert.match(run(['make_meal_plan'], { days: 1 }).stdout, /Plan for the day/);

@@ -4,12 +4,13 @@ import { SkillsExtension, memorySkillFiles } from '@modelcontextprotocol/server/
 import * as z from 'zod';
 import { INSTRUCTIONS, TOOLS, input, runTool } from './tools.mjs';
 import { SKILL_FILES } from './skills.generated.mjs';
+import about from './package.json' with { type: 'json' };
 
 const hour = { ttlMs: 3600000, cacheScope: 'public' };
 const skills = await SkillsExtension.load(memorySkillFiles(SKILL_FILES), { strict: true, cacheHint: hour });
 
 export function createServer() {
-  const server = new McpServer({ name: 'real-deal-meals', title: 'Real deal meals', version: '1.2.0' }, { instructions: INSTRUCTIONS, extensions: [skills] });
+  const server = new McpServer({ name: 'real-deal-meals', title: 'Real deal meals', version: about.version }, { instructions: INSTRUCTIONS, extensions: [skills] });
   const hints = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
   for (const t of TOOLS) server.registerTool(t.name, { title: t.title, description: t.description, inputSchema: input(t.shape), annotations: { title: t.title, ...hints } }, async a => runTool(t, a));
 

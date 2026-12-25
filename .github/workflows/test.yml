@@ -5,18 +5,24 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
           cache: npm
           cache-dependency-path: mcp/package-lock.json
       - run: npm ci
         working-directory: mcp
+      - name: No known security problems in the packages
+        run: npm audit --audit-level=high
+        working-directory: mcp
       - run: npm run build
         working-directory: mcp
-      - name: The ready-to-use skills match their source
-        run: git diff --exit-code -- skills any-assistant .claude-plugin
+      - name: The ready-to-use files match their source
+        run: git diff --exit-code -- plugin any-assistant
       - run: npm test
         working-directory: mcp

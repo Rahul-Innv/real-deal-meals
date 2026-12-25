@@ -1,6 +1,7 @@
 ---
 name: find-real-food-deals
 description: Finds delivery and pickup orders that truly cost less than buying the same food at the restaurant, by searching the person's connected Uber Eats, DoorDash, Grubhub or other food apps, comparing offers across them and checking the full bill against in-store prices. Use this whenever someone wants food deals, cheap takeout, "what should I order tonight", the best app for a restaurant, or a lower price on delivery, even if they do not say the word deal. For one order they already have, use check-food-deal instead.
+license: MIT
 ---
 
 # Find real food deals

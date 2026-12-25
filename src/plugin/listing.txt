@@ -1,0 +1,7 @@
+Finds food delivery and pickup orders that cost less than buying the same food at the restaurant, and plans your meals around them.
+
+A big discount is often not a deal, because menu prices in the apps can be higher and fees and tip come on top. These skills compare the whole bill both ways: menu markup, offer limits, fees, tax and tip.
+
+Ask it to find a deal, check an order or a screenshot, plan a day or a week of meals, fit your health goals, or set up a routine. It works in any city, with the food, health and calendar apps you connect, or with menu pages and screenshots if you connect none.
+
+It never guesses a missing price or fee, never lowers the driver's tip to make a deal look better, and never places an order without your yes. Nutrition and home cooking costs are estimates, and this is not medical advice. Not connected with Uber Eats, DoorDash or Grubhub.
