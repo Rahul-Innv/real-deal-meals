@@ -1,6 +1,6 @@
 {
   "name": "real-deal-meals",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "description": "Finds food app orders that truly cost less than the restaurant, and plans meals around them. Works with your own food, health and calendar connectors.",
   "author": {
     "name": "Rahul-Innv",

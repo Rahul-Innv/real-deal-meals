@@ -136,16 +136,18 @@ Use what they already have connected. Each one is optional. Say what you would l
 1. Settle the inputs in one message. If they say "just do it", ask only about allergies, people and place.
 2. Find deals with the part "Finding deals: the full search", and search as widely as it says: several kinds of food on every app, not one general search. A week needs good offers from different places, and the best ones are often from places the first search leaves out. For a plan, look for food that keeps: bowls, curries, roast chicken, trays. A deal that gives two meals is worth more here. You need about as many good orders as takeout meals, plus two spare.
 3. Write out both bills for each one. Only real deals go in the plan.
-4. Build the plan with the inputs above: put the deals on the right nights and fill the rest with simple home meals they would eat. Count how many meals each deal makes, and check every meal for the foods they cannot eat. Then add up the cost and each day's calories, and write one grocery list.
+4. Build the plan with the inputs above: put the deals on the right nights and fill the rest with simple home meals they would eat. Count how many meals each deal makes, and check every meal for the foods they cannot eat. Then add up the cost and each day's calories, and write one grocery list. Put a price beside every line of the grocery list and add the lines up. That sum is the cost of the home meals, so the list, the table and the total must agree.
 5. Read the result as they would. Is takeout on the right nights? Is the same thing on twice in a row? Is a day far off its target? Fix it before you show it.
 6. Show it, then ask what they would swap. Keep the plan data so you can change it. Do not show it to them.
 
 ### The answer
 
-1. One line: total cost, number of takeout meals, and what the takeout saves against the restaurant.
-2. The week as a table, one row a day. Mark takeout meals with the app and restaurant.
-3. Orders to place: day, items, app, offer, price, and "check the offer is still live".
-4. Grocery list, grouped by part of the store.
+Write it in this order. A total written before the list is often wrong.
+
+1. Grocery list, grouped by part of the store, with a price on every line. Under each group, write its subtotal as a sum, such as "$2.50 + $0.75 = $3.25". Then add the subtotals in one line to get the grocery total.
+2. Orders to place: day, items, app, offer, price, and "check the offer is still live".
+3. The week as a table, one row a day. Mark takeout meals with the app and restaurant. The home meals in the table must add up to the grocery total.
+4. The total: the grocery total plus the orders, written as a sum. Add the number of takeout meals and what they save against the restaurant.
 5. What you assumed, in one or two lines.
 
 Offers change. Tell them which orders depend on an offer that could end, and which home meal to use instead.

@@ -45,7 +45,7 @@ JSON
 4. **Run `check_deals`** with the calculator, even for one simple order. Take the totals in your answer from its result.
 5. **Try the easy fixes** before you answer: pickup, a different dish, another app. Look up the same restaurant in every other food app they have connected, and compare its prices and offers. The tool lists the changes that help.
 
-If in-store prices cannot be found, do not guess and do not give up. Give the break-even: "This is a deal only if the same food costs more than $X at the restaurant." They can often answer that from memory. Do this in your first reply, even if you also need to ask where they are or for a screenshot: the answer first, the questions under it.
+If in-store prices cannot be found, do not guess, do not make up example prices, markups or usual fees, and do not give up. Give the break-even: "This is a deal only if the same food costs more than $X at the restaurant." They can often answer that from memory. Do this in your first reply, even if you also need to ask where they are or for a screenshot: the answer first, the questions under it.
 
 If only a fee is missing, turn it around the same way: "It stays a deal as long as fees are under $X."
 

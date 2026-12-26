@@ -34,6 +34,14 @@ Right answer: no. $23.29 in the app, $15.51 at the restaurant, so $7.78 more. It
 
 Right answer: it can't say yet. It should name what is missing and give a break-even point, and never make up a price.
 
+**A meal plan** (with the full skills or the one file)
+
+> Plan 3 dinners for 2 people in Austin, Monday to Wednesday. No allergies, budget $60. One real deal is already checked: Uber Eats pickup, pad thai and pad see eew, $25.44 with tax, against $30.29 at the restaurant. The other two dinners are home cooked. Give the plan and one grocery list with your own price estimates. Do not open any app.
+
+Right answer: the meals can be anything, but the sums must be right. Add up the prices in the grocery list yourself. That sum plus $25.44 is the total.
+
+[EXAMPLES.md](EXAMPLES.md) shows answers we got to these questions.
+
 ## 3. With your apps connected
 
 If your assistant can reach a food app, ask for "a real dinner deal for tonight". Check that:

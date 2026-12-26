@@ -4,9 +4,25 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and 
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-26
+
 ### Added
 
+- A picture of the two bills, a logo and a table that shows which version to use in each assistant and what was tested
+- Real answers from each assistant in [EXAMPLES.md](EXAMPLES.md)
+- A help section for the problems we ran into
+- Install steps for Antigravity
 - A folder for Claude's plugin directory, `claude-directory/`. The directory takes scripts only from Verified organizations, so it holds one skill with no script. It does not use Claude's memory
+
+### Changed
+
+- Download links now point at the latest release
+
+### Fixed
+
+- In the versions without a calculator, the grocery list could add up to more than the plan said. The list and its subtotals now come before the plan's total
+- When a restaurant price is missing, the skills no longer let an assistant make up an example price. One did in a test
+- The Gemini CLI step now says that Google no longer lets personal accounts use it
 
 ## [1.3.0] - 2026-12-25
 
@@ -40,5 +56,6 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and 
 
 - First public version: five skills, a one-file version and an optional connector
 
-[Unreleased]: https://github.com/Rahul-Innv/real-deal-meals/compare/v1.3.0...main
+[Unreleased]: https://github.com/Rahul-Innv/real-deal-meals/compare/v1.4.0...main
+[1.4.0]: https://github.com/Rahul-Innv/real-deal-meals/releases/tag/v1.4.0
 [1.3.0]: https://github.com/Rahul-Innv/real-deal-meals/releases/tag/v1.3.0
