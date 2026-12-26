@@ -48,6 +48,14 @@ test('every skill shows a calculator command that works as written', () => {
   }
   assert.ok(!/<!--|deals\.js/.test(read('any-assistant/real-deal-meals.md')));
 });
+test('the version without a calculator asks for the bills before the verdict', () => {
+  assert.doesNotMatch(read('any-assistant/real-deal-meals.md'), /First line: the verdict|Lead with one|with the calculator|check_deals calculator/);
+});
+test('the one-skill .zip holds no code, for assistants that refuse skills with scripts', () => {
+  const zip = readFileSync(at('downloads/real-deal-meals-one-skill.zip'), 'latin1');
+  assert.deepEqual([...new Set(zip.match(/real-deal-meals\/[\w./-]+?\.(?:md|txt|js)/g))].sort(), ['real-deal-meals/LICENSE.txt', 'real-deal-meals/SKILL.md']);
+  const about = read('src/one-skill.txt').trim(); assert.ok(about.length <= 1024 && !about.includes('\n') && !about.includes(': '));
+});
 test('each store list points at the plugin', () => {
   for (const f of ['.claude-plugin/marketplace.json', '.cursor-plugin/marketplace.json']) {
     const [p, more] = JSON.parse(read(f)).plugins; assert.equal(more, undefined);

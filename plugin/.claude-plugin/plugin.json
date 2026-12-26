@@ -16,5 +16,9 @@
     "delivery",
     "health"
   ],
-  "displayName": "Real Deal Meals"
+  "displayName": "Real Deal Meals",
+  "icon": "./assets/icon.svg",
+  "documentationUrl": "https://github.com/Rahul-Innv/real-deal-meals#readme",
+  "supportUrl": "https://github.com/Rahul-Innv/real-deal-meals/issues",
+  "privacyPolicyUrl": "https://github.com/Rahul-Innv/real-deal-meals/blob/main/PRIVACY.md"
 }

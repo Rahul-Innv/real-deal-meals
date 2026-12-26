@@ -54,14 +54,31 @@ const one = ['# Real Deal Meals', 'Instructions for an AI assistant. The person 
   ...['finding-deals', 'real-deal-rules', 'reaching-the-apps', 'food-profile'].map(r => part(shared(r))), part(readFileSync(join(src, 'meal-plan-from-deals/references/ready-made-plans.md'), 'utf8'))];
 mkdirSync(join(root, 'any-assistant'), { recursive: true });
 one.push('MIT License, copyright (c) 2026 Rahul-Innv and Real Deal Meals contributors. Source: https://github.com/Rahul-Innv/real-deal-meals');
-writeFileSync(join(root, 'any-assistant/real-deal-meals.md'), one.join('\n\n').replace(/\n{3,}/g, '\n\n') + '\n');
+// There is no calculator in this version. An assistant that writes its verdict before the math often gets it wrong and then bends the math to fit, so here the bills come first.
+const BY_HAND = [
+  ['4. **Run `check_deals`** with the calculator, even for one simple order. Take the totals in your answer from its result.', '4. **Work out both bills by hand**, even for one simple order, as the part "What counts as a real deal" shows. Compare the food total with the offer\'s minimum first. If it is lower, even by a dollar, the offer does not apply: write $0 for it. Never fill in a price, a fee or a tax rate that nobody gave you.'],
+  [' The tool lists the changes that help.', ''],
+  ['First line: the verdict and the difference. Use one of these.', 'Begin with the two bills, line by line, each with its total. Write nothing about savings or a verdict above them. Under the two totals, subtract one from the other and give the verdict with that difference. Use one of these.'],
+  ['Then the two totals side by side, what the menu markup is, and the best single change with its new total. Keep it under ten lines for one order.', 'Then what the menu markup is, and the best single change with its new total. Keep it short.'],
+  ['Lead with one pick. Then a short table, best first, with only orders that were checked.', 'Work out both bills for each order first. Begin the answer with a short table, best first, with only orders you worked out. Name your pick under the table, with the numbers from its row.'],
+  ['> **Best deal: [items] from [restaurant], [pickup or delivery] on [app], $X.** The same food is $Y at the restaurant, so you save $Z. Use the offer "[name]".\n>\n> | Order | App total | Restaurant total | You save |\n> |---|---|---|---|\n\nAfter the table, in a few lines:', '> | Order | App total | Restaurant total | You save |\n> |---|---|---|---|\n>\n> **Best deal: [items] from [restaurant], [pickup or delivery] on [app], $X.** The same food is $Y at the restaurant, so you save $Z. Use the offer "[name]".\n\nThen, in a few lines:'],
+  ['Lead with one order. Give the price against the restaurant, then the fit:', 'Write out both bills for the order first. Then give the price against the restaurant, then the fit:'],
+  ['Use the Real Deal Meals skills, and check every\norder with their check_deals calculator, not in your head.', 'For every order, write out both bills\nline by line before you call it a deal.'],
+];
+const byHand = BY_HAND.reduce((s, [from, to]) => { if (s.split(from).length !== 2) throw new Error('The one-file version expects this line once: ' + from); return s.replace(from, () => to); }, one.join('\n\n').replace(/\n{3,}/g, '\n\n') + '\n');
+writeFileSync(join(root, 'any-assistant/real-deal-meals.md'), byHand);
 cpSync(join(root, 'src/paste-in.txt'), join(root, 'any-assistant/paste-in.txt'));
+// The same file as one skill with no script, for assistants that refuse a skill that holds code. The chat in the Gemini app does.
+const solo = join(tmp, 'real-deal-meals'); mkdirSync(solo);
+writeFileSync(join(solo, 'SKILL.md'), `---\nname: real-deal-meals\ndescription: ${readFileSync(join(root, 'src/one-skill.txt'), 'utf8').trim()}\nlicense: MIT\n---\n\n` + readFileSync(join(root, 'any-assistant/real-deal-meals.md'), 'utf8'));
+cpSync(join(root, 'LICENSE'), join(solo, 'LICENSE.txt'));
 
 // One folder that Claude (.claude-plugin), ChatGPT and Codex (plugin.json) and Cursor (.cursor-plugin) can all read.
 const REPO = 'https://github.com/Rahul-Innv/real-deal-meals';
 const about = { name: 'real-deal-meals', version: VERSION, description: 'Finds food app orders that truly cost less than the restaurant, and plans meals around them. Works with your own food, health and calendar connectors.', author: { name: 'Rahul-Innv', url: 'https://github.com/Rahul-Innv' }, homepage: REPO, repository: REPO, license: 'MIT', keywords: ['food', 'deals', 'meal plan', 'delivery', 'health'] };
 const save = (f, o) => { mkdirSync(dirname(f), { recursive: true }); writeFileSync(f, JSON.stringify(o, null, 2) + '\n'); };
-save(join(plugin, '.claude-plugin/plugin.json'), { ...about, displayName: 'Real Deal Meals' });
+// Claude's directory reads the icon and the links for the listing. See https://code.claude.com/docs/en/plugins/manifest-reference#directory-listing-fields
+save(join(plugin, '.claude-plugin/plugin.json'), { ...about, displayName: 'Real Deal Meals', icon: './assets/icon.svg', documentationUrl: REPO + '#readme', supportUrl: REPO + '/issues', privacyPolicyUrl: REPO + '/blob/main/PRIVACY.md' });
 save(join(plugin, '.cursor-plugin/plugin.json'), { ...about, author: { name: about.author.name }, displayName: 'Real Deal Meals', logo: 'assets/icon.svg', skills: './skills/' });
 save(join(plugin, 'plugin.json'), { $schema: 'https://agent-plugins.org/schemas/1.0.0/plugin.schema.json', ...about, extensions: { 'com.openai': { interface: {
   displayName: 'Real Deal Meals', shortDescription: 'Food deals that truly save',
@@ -78,9 +95,10 @@ execFileSync(join(root, 'mcp/node_modules/.bin/esbuild'), ['server.mjs', '--bund
 // The same date on every file, so that a rebuild without changes gives the same .zip files.
 const when = new Date('2026-01-01T00:00:00Z');
 const zip = (cwd, items, file) => execFileSync('zip', ['-qX', file, ...items.flatMap(i => (statSync(join(cwd, i)).isDirectory() ? walk(join(cwd, i)).map(f => relative(cwd, f)) : [i])).sort()], { cwd, env: { ...process.env, TZ: 'UTC' } });
-for (const f of walk(plugin)) utimesSync(f, when, when);
+for (const f of [...walk(plugin), ...walk(solo)]) utimesSync(f, when, when);
 for (const n of names) zip(out, [n], join(zips, n + '.zip'));
 zip(plugin, readdirSync(plugin), join(zips, 'real-deal-meals-plugin.zip'));
+zip(tmp, ['real-deal-meals'], join(zips, 'real-deal-meals-one-skill.zip'));
 rmSync(join(root, 'mcp/public/skills'), { recursive: true, force: true }); cpSync(zips, join(root, 'mcp/public/skills'), { recursive: true });
 cpSync(join(root, 'any-assistant/real-deal-meals.md'), join(root, 'mcp/public/real-deal-meals.md'));
 rmSync(tmp, { recursive: true, force: true });

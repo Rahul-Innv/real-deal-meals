@@ -45,7 +45,7 @@ JSON
 4. **Run `check_deals`** with the calculator, even for one simple order. Take the totals in your answer from its result.
 5. **Try the easy fixes** before you answer: pickup, a different dish, another app. Look up the same restaurant in every other food app they have connected, and compare its prices and offers. The tool lists the changes that help.
 
-If in-store prices cannot be found, do not guess and do not give up. Give the break-even: "This is a deal only if the same food costs more than $X at the restaurant." They can often answer that from memory.
+If in-store prices cannot be found, do not guess and do not give up. Give the break-even: "This is a deal only if the same food costs more than $X at the restaurant." They can often answer that from memory. Do this in your first reply, even if you also need to ask where they are or for a screenshot: the answer first, the questions under it.
 
 If only a fee is missing, turn it around the same way: "It stays a deal as long as fees are under $X."
 
@@ -56,7 +56,7 @@ The rules, the ways offers mislead and the ways to bring a price down are in `re
 First line: the verdict and the difference. Use one of these.
 
 - **Real deal: $X less than the restaurant.**
-- **About the same** as the restaurant. You are getting delivery for nearly nothing.
+- **About the same** as the restaurant. If it is delivery, add that they get it for nearly nothing.
 - **Not a deal: $X more than the restaurant.** Then say what the extra buys, such as not having to go out. That can be a fine choice, and it is theirs to make.
 - **Can't tell yet.** Then the one number that would settle it.
 

@@ -40,14 +40,14 @@ Nothing to download, no account and no setup. Use the copy button in the corner,
 ```text
 Help me find food app orders that truly cost less than buying the same food at the restaurant. Follow these rules for this whole chat.
 
-1. If I have not told you, ask in one message: where I am, how many people, foods to avoid, and which food apps I use.
+1. If the answer needs something I have not told you, ask in one message: where I am, how many people, foods to avoid, or which food apps I use.
 2. Look in every food app I have connected. For the others, use public menu pages, or ask me for screenshots of the menu and the checkout.
 3. Compare the whole bill both ways. App: food at app prices, minus the offer, plus every fee, tax on the food after the offer, and my usual driver tip. Restaurant: the same items at the restaurant's own prices, plus tax.
-4. Check each offer's minimum, cap, end date and who can use it. If the order is under the minimum, the offer is worth nothing.
+4. Check each offer's minimum, cap, end date and who can use it. If the food total is under the minimum, the offer is $0: do not subtract it.
 5. Take restaurant prices from the restaurant's own site or menu, never from a delivery app.
-6. Never guess a price or a fee. If one is missing, say so and give me the number at which the order breaks even.
+6. Never guess a price, a fee or a tax rate. If one is missing, do not only ask for it: in the same message, work out the number at which the order breaks even from what I gave you.
 7. Try pickup, other dishes and other apps before you answer. Never lower the driver's tip to make a deal work.
-8. Start with the verdict and the exact difference between the two totals, then show both bills line by line. A difference under 50 cents or 2% is "about the same".
+8. Do not open with the answer. First write out both bills line by line, each with its total. Only after both totals, give the verdict and the exact difference between them. A difference under 50 cents or 2% is "about the same".
 9. Never place an order unless I say yes to that exact order. Never pass my health details to a food app.
 
 I may also ask you to plan my meals for a day or a week around real deals, or to fit my health goals.
@@ -70,18 +70,27 @@ In Claude Code:
 
 ### ChatGPT
 
-1. Open **Plugins** and select the **Skills** tab.
-2. Choose **Create**, then **Upload from your computer**.
-3. Pick a skill .zip from [downloads](downloads). Add one skill at a time.
+1. Download the five skill .zip files from [downloads](downloads).
+2. In ChatGPT, open **Plugins** and select the **Skills** tab.
+3. Choose **Add**, then **Upload from your computer**, and pick all five.
+4. In a new chat, type `@`, pick the skill, for example **check food deal**, and ask your question.
+
+Use a normal chat. In a temporary chat the skills did not start for us.
 
 ### Gemini
 
-1. On the **Skills** page, choose **Create**, then **Upload**.
-2. Pick a skill .zip from [downloads](downloads). Add one skill at a time. If the .zip is refused, unzip it and upload the folder.
+1. Download [real-deal-meals-one-skill.zip](https://github.com/Rahul-Innv/real-deal-meals/raw/main/downloads/real-deal-meals-one-skill.zip). It has all five skills in one, without the calculator script, because the chat in the Gemini app does not run skills that hold a script.
+2. On a computer, open [Gemini's Skills page](https://gemini.google.com/customize/skills). In the menu it is under **More**, **Customize**, **Skills**.
+3. Choose **Create**, then **Upload**, then **files**, and pick the .zip. The window does not list .zip files, but it takes them.
+4. On the next page, press **Create**. Then ask your question in a new chat.
 
 ### Grok
 
-Grok can make a skill from a file you upload. Add [real-deal-meals.md](https://github.com/Rahul-Innv/real-deal-meals/raw/main/any-assistant/real-deal-meals.md) to a chat and ask Grok to save it as a skill. Making your own skills may need a paid plan.
+1. Download [real-deal-meals-one-skill.zip](https://github.com/Rahul-Innv/real-deal-meals/raw/main/downloads/real-deal-meals-one-skill.zip), the same file as for Gemini.
+2. Open [Grok's Skills page](https://grok.com/?_s=skills). It is in Grok's settings.
+3. Choose **New Skill**, then **Upload skill file**, and pick the .zip. Then ask your question in a new chat.
+
+Making your own skills may need a paid plan.
 
 ### No skills in your plan?
 
@@ -102,7 +111,7 @@ Add [real-deal-meals.md](https://github.com/Rahul-Innv/real-deal-meals/raw/main/
 
 Cursor teams can also import this repository as a team marketplace.
 
-The steps for the ChatGPT, Gemini and Grok apps come from their own help pages, and we have not tried them all yet. The [roadmap](ROADMAP.md) shows what has been tested. If a step looks different for you, please [tell us](https://github.com/Rahul-Innv/real-deal-meals/issues).
+We tried the ChatGPT, Gemini and Grok steps on their websites on December 25, 2026, with one account each. The [roadmap](ROADMAP.md) shows what has been tested. If a step looks different for you, please [tell us](https://github.com/Rahul-Innv/real-deal-meals/issues).
 
 ## Connect your apps
 
@@ -123,7 +132,7 @@ For a food app you can't connect, the assistant can use your browser if it is ab
 | The paste-in version | Works in any chat, on any plan |
 | Claude | Skills work on every plan, including Free |
 | ChatGPT | The one-file version works on any plan that lets you add a file. The Skills tab depends on your plan |
-| Gemini | Skills work on free personal accounts |
+| Gemini | Google says skills work on free personal accounts |
 | Grok | Making your own skills may need a paid plan. The paste-in version does not |
 | Your food and health apps | Whatever you already pay them. A screenshot costs nothing |
 

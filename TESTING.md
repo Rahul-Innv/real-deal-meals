@@ -8,7 +8,7 @@ Start with the paste-in text from the [README](README.md#start-now-paste-this-in
 
 ## 2. Ask these questions
 
-Ask each one in a new chat.
+Ask each one in a new chat. To test the skills in ChatGPT, use a normal chat, not a temporary one, and start with `@` and the skill's name.
 
 **A real deal**
 

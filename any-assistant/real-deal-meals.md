@@ -32,14 +32,14 @@ What counts as a deal, how offers mislead and how to bring a price down are in t
 
 ### The answer
 
-Lead with one pick. Then a short table, best first, with only orders that were checked.
+Work out both bills for each order first. Begin the answer with a short table, best first, with only orders you worked out. Name your pick under the table, with the numbers from its row.
 
-> **Best deal: [items] from [restaurant], [pickup or delivery] on [app], $X.** The same food is $Y at the restaurant, so you save $Z. Use the offer "[name]".
->
 > | Order | App total | Restaurant total | You save |
 > |---|---|---|---|
+>
+> **Best deal: [items] from [restaurant], [pickup or delivery] on [app], $X.** The same food is $Y at the restaurant, so you save $Z. Use the offer "[name]".
 
-After the table, in a few lines:
+Then, in a few lines:
 
 - **Close calls**: what would turn them into deals, such as pickup or one fee they can check.
 - **Not deals**: big discounts that still cost more. This is often the most useful part, so name them.
@@ -67,10 +67,10 @@ Someone has an order or an offer in front of them. Give a straight answer, with 
 1. **Read what they gave you.** Copy numbers exactly. If a screenshot cuts something off, say what is missing.
 2. **Fill gaps from the connected app** if there is one: item prices, fees, offer terms. The part "Reaching the food apps" explains how.
 3. **Get in-store prices** for the same items and branch from the restaurant's own site, a menu photo or the person.
-4. **Run `check_deals`** with the calculator, even for one simple order. Take the totals in your answer from its result.
-5. **Try the easy fixes** before you answer: pickup, a different dish, another app. Look up the same restaurant in every other food app they have connected, and compare its prices and offers. The tool lists the changes that help.
+4. **Work out both bills by hand**, even for one simple order, as the part "What counts as a real deal" shows. Compare the food total with the offer's minimum first. If it is lower, even by a dollar, the offer does not apply: write $0 for it. Never fill in a price, a fee or a tax rate that nobody gave you.
+5. **Try the easy fixes** before you answer: pickup, a different dish, another app. Look up the same restaurant in every other food app they have connected, and compare its prices and offers.
 
-If in-store prices cannot be found, do not guess and do not give up. Give the break-even: "This is a deal only if the same food costs more than $X at the restaurant." They can often answer that from memory.
+If in-store prices cannot be found, do not guess and do not give up. Give the break-even: "This is a deal only if the same food costs more than $X at the restaurant." They can often answer that from memory. Do this in your first reply, even if you also need to ask where they are or for a screenshot: the answer first, the questions under it.
 
 If only a fee is missing, turn it around the same way: "It stays a deal as long as fees are under $X."
 
@@ -78,14 +78,14 @@ The rules, the ways offers mislead and the ways to bring a price down are in the
 
 ### The answer
 
-First line: the verdict and the difference. Use one of these.
+Begin with the two bills, line by line, each with its total. Write nothing about savings or a verdict above them. Under the two totals, subtract one from the other and give the verdict with that difference. Use one of these.
 
 - **Real deal: $X less than the restaurant.**
-- **About the same** as the restaurant. You are getting delivery for nearly nothing.
+- **About the same** as the restaurant. If it is delivery, add that they get it for nearly nothing.
 - **Not a deal: $X more than the restaurant.** Then say what the extra buys, such as not having to go out. That can be a fine choice, and it is theirs to make.
 - **Can't tell yet.** Then the one number that would settle it.
 
-Then the two totals side by side, what the menu markup is, and the best single change with its new total. Keep it under ten lines for one order.
+Then what the menu markup is, and the best single change with its new total. Keep it short.
 
 For past orders, add up the difference over the period and name the two or three habits that cost the most. Be matter-of-fact about it. For a membership, show the monthly cost, the fees it would have removed and the number of orders at which it pays for itself.
 
@@ -227,7 +227,7 @@ For several days, use `make_meal_plan` with the settings above and `priority: he
 
 ### The answer
 
-Lead with one order. Give the price against the restaurant, then the fit:
+Write out both bills for the order first. Then give the price against the restaurant, then the fit:
 
 > **[Items] from [restaurant], [pickup] on [app]: $X, which is $Z less than the restaurant.**
 > About 620 of your 700 kcal left today, 45 g protein, about 900 mg sodium (estimates).
@@ -272,8 +272,8 @@ If you have no scheduler, say so. Offer a repeating calendar reminder that holds
 Avoid: [list]. Diet: [ ]. Budget: [ ]. Usual tip: [ ].
 Use my connected apps directly: [food apps, plus calendar or health app if agreed].
 Search each app widely, compare the same restaurants across apps, and get in-store prices
-from the restaurant's own site. Use the Real Deal Meals skills, and check every
-order with their check_deals calculator, not in your head.
+from the restaurant's own site. For every order, write out both bills
+line by line before you call it a deal.
 A deal means the whole app bill, with fees, tax and tip, is lower than the restaurant's.
 Tell me: [the format they liked in the first run].
 If nothing beats the restaurant: [stay quiet / say so in one line].
