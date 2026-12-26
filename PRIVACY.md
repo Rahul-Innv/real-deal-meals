@@ -10,7 +10,7 @@ Last updated: December 25, 2026
 
 - Pass food apps only plain searches and numbers, such as 650 calories. Never a condition, a medicine or a test result.
 - Never ask for or type a password.
-- Save a food profile only if you say yes, and leave health details, full addresses and payment details out of it unless you ask.
+- Save a food profile only if you say yes, and leave health details, full addresses and payment details out of it unless you ask. The version in `claude-directory/` never saves one. It only writes it out for you to keep.
 
 These are instructions to an AI model, so check what it is about to do before you approve a step.
 

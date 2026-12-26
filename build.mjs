@@ -65,7 +65,8 @@ const BY_HAND = [
   ['Lead with one order. Give the price against the restaurant, then the fit:', 'Write out both bills for the order first. Then give the price against the restaurant, then the fit:'],
   ['Use the Real Deal Meals skills, and check every\norder with their check_deals calculator, not in your head.', 'For every order, write out both bills\nline by line before you call it a deal.'],
 ];
-const byHand = BY_HAND.reduce((s, [from, to]) => { if (s.split(from).length !== 2) throw new Error('The one-file version expects this line once: ' + from); return s.replace(from, () => to); }, one.join('\n\n').replace(/\n{3,}/g, '\n\n') + '\n');
+const swap = (text, list) => list.reduce((s, [from, to]) => { if (s.split(from).length !== 2) throw new Error('This line should be there once: ' + from); return s.replace(from, () => to); }, text);
+const byHand = swap(one.join('\n\n').replace(/\n{3,}/g, '\n\n') + '\n', BY_HAND);
 writeFileSync(join(root, 'any-assistant/real-deal-meals.md'), byHand);
 cpSync(join(root, 'src/paste-in.txt'), join(root, 'any-assistant/paste-in.txt'));
 // The same file as one skill with no script, for assistants that refuse a skill that holds code. The chat in the Gemini app does.
@@ -78,7 +79,8 @@ const REPO = 'https://github.com/Rahul-Innv/real-deal-meals';
 const about = { name: 'real-deal-meals', version: VERSION, description: 'Finds food app orders that truly cost less than the restaurant, and plans meals around them. Works with your own food, health and calendar connectors.', author: { name: 'Rahul-Innv', url: 'https://github.com/Rahul-Innv' }, homepage: REPO, repository: REPO, license: 'MIT', keywords: ['food', 'deals', 'meal plan', 'delivery', 'health'] };
 const save = (f, o) => { mkdirSync(dirname(f), { recursive: true }); writeFileSync(f, JSON.stringify(o, null, 2) + '\n'); };
 // Claude's directory reads the icon and the links for the listing. See https://code.claude.com/docs/en/plugins/manifest-reference#directory-listing-fields
-save(join(plugin, '.claude-plugin/plugin.json'), { ...about, displayName: 'Real Deal Meals', icon: './assets/icon.svg', documentationUrl: REPO + '#readme', supportUrl: REPO + '/issues', privacyPolicyUrl: REPO + '/blob/main/PRIVACY.md' });
+const forClaude = { ...about, displayName: 'Real Deal Meals', icon: './assets/icon.svg', documentationUrl: REPO + '#readme', supportUrl: REPO + '/issues', privacyPolicyUrl: REPO + '/blob/main/PRIVACY.md' };
+save(join(plugin, '.claude-plugin/plugin.json'), forClaude);
 save(join(plugin, '.cursor-plugin/plugin.json'), { ...about, author: { name: about.author.name }, displayName: 'Real Deal Meals', logo: 'assets/icon.svg', skills: './skills/' });
 save(join(plugin, 'plugin.json'), { $schema: 'https://agent-plugins.org/schemas/1.0.0/plugin.schema.json', ...about, extensions: { 'com.openai': { interface: {
   displayName: 'Real Deal Meals', shortDescription: 'Food deals that truly save',
@@ -90,6 +92,36 @@ save(join(plugin, 'plugin.json'), { $schema: 'https://agent-plugins.org/schemas/
 } } } });
 cpSync(join(root, 'src/plugin/README.md'), join(plugin, 'README.md')); cpSync(join(root, 'src/plugin/icon.svg'), join(plugin, 'assets/icon.svg'));
 for (const f of ['LICENSE', 'PRIVACY.md']) cpSync(join(root, f), join(plugin, f));
+
+// Claude's plugin directory takes scripts only from Verified organizations, so it gets a folder of its own with the one skill that has none.
+// It cannot name tools that are not in the folder, and the directory does not let a plugin use Claude's memory: https://support.claude.com/en/articles/13145358
+const IN_DIRECTORY = [
+  ['If in-store prices cannot be found, do not guess and do not give up.', 'If in-store prices cannot be found, do not guess, do not make up example prices, markups or usual fees, and do not give up.'],
+  ['The best food total for it, and what to order. Use `best_order` |', 'The best food total for it, and what to order. Try a few mixes of dishes |'],
+  ['| Input | Default | Tool setting |', '| Input | Default | Short name |'],
+  ['| Meals they like to cook | 21 built-in meals |', '| Meals they like to cook | Simple meals most people know |'],
+  ['3. Check them with `check_deals`. Only real deals go in the plan.', '3. Write out both bills for each one. Only real deals go in the plan.'],
+  ["4. Run `make_meal_plan` with the settings above, even for a few days. It adds up the cost, each day's calories and one grocery list, and keeps allergens out. For each deal give `servings` (how many meals it makes for one person), nutrition estimates and `contains` for allergens. If you cannot run it, build the plan by hand: put the deals on the right nights, fill the rest with simple home meals they would eat, then add up the cost and each day's calories.", "4. Build the plan with the inputs above: put the deals on the right nights and fill the rest with simple home meals they would eat. Count how many meals each deal makes, and check every meal for the foods they cannot eat. Then add up the cost and each day's calories, and write one grocery list."],
+  ['Fix it with `change_meal_plan` before you show it.', 'Fix it before you show it.'],
+  ['| The app shows | Food target | Tool setting |', '| The app shows | Food target | Short name |'],
+  ['5. Run `check_deals` with the final items, and put the nutrition in the item fields. A change can alter the price.', '5. Write out both bills with the final items. A change can alter the price.'],
+  ['For several days, use `make_meal_plan` with the settings above and `priority: healthy`.', 'For several days, make a meal plan with these targets and `priority: healthy`.'],
+  ['Use their food profile if there is one.', 'Use their food profile if they paste one.'],
+  ['8. **Check them all together** with `check_deals`, up to 20 in one call. Then run `best_order` on the best two or three restaurants, since a different mix of dishes often saves more.', '8. **Check every one.** Write out both bills for each. Then try other mixes of dishes at the best two or three restaurants, since a different mix often saves more.'],
+  ['Use the first of these that you have:\n\n1. The **Real Deal Meals connector**: `check_deals`, `best_order`, `make_meal_plan`, `change_meal_plan`.\n2. By hand, using the two bills above. Write out every line for both sides.', 'Use the two bills above. Write out every line for both sides.'],
+  ['The tools matter because fees, caps and tax interact, and a mental estimate often calls a losing order a deal.', 'Write it all out because fees, caps and tax interact, and a mental estimate often calls a losing order a deal.'],
+  ['Use what the person has already told you, in this chat, in a saved profile or in their memory settings.', 'Use what the person has already told you in this chat.'],
+  ['### Saving it\n\nIf they use this often, offer to save the profile where their assistant keeps memory or project notes, and save it only if they say yes. Leave out health details, full addresses and payment details unless they ask you to keep them.', '### Using it again\n\nIf they use this often, offer to write the profile out as a short note that they can keep and paste into a new chat. Do not look for it or save it anywhere yourself. Leave out health details, full addresses and payment details.'],
+  ['Settings are for `make_meal_plan`. Change anything the person asks for.', 'The settings are the short names from the part "Meal plan from real deals". Change anything the person asks for.'],
+  ['To change an existing plan, call `change_meal_plan` with `priority: healthy` and `keep` for the meals they like.', 'To change an existing plan, keep the meals they like and swap the others.'],
+];
+const listed = join(root, 'claude-directory');
+rmSync(listed, { recursive: true, force: true }); cpSync(solo, join(listed, 'skills/real-deal-meals'), { recursive: true });
+writeFileSync(join(listed, 'skills/real-deal-meals/SKILL.md'), swap(readFileSync(join(solo, 'SKILL.md'), 'utf8'), IN_DIRECTORY));
+save(join(listed, '.claude-plugin/plugin.json'), forClaude);
+mkdirSync(join(listed, 'assets')); cpSync(join(root, 'src/plugin/icon.svg'), join(listed, 'assets/icon.svg'));
+cpSync(join(root, 'src/plugin/claude-directory-README.md'), join(listed, 'README.md'));
+for (const f of ['LICENSE', 'PRIVACY.md']) cpSync(join(root, f), join(listed, f));
 execFileSync(join(root, 'mcp/node_modules/.bin/esbuild'), ['server.mjs', '--bundle', '--platform=node', '--format=esm', '--target=node22', '--log-level=warning', '--outfile=netlify/server.bundle.mjs'], { cwd: join(root, 'mcp'), stdio: 'inherit' });
 
 // The same date on every file, so that a rebuild without changes gives the same .zip files.

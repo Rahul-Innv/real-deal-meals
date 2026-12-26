@@ -14,6 +14,7 @@
 | Skills in the ChatGPT app | All five upload at once. The four questions are right in a normal chat when you name the skill with `@`. In a temporary chat the skill did not start |
 | One-skill version in the Gemini app | Uploads, starts by itself, and all four questions are right. The five separate skills upload too, but Gemini's chat does not run skills that hold a script |
 | One-skill version in Grok | Uploads, starts by itself, and all four questions are right |
+| Version for Claude's plugin directory (`claude-directory/`) | Loaded in Claude Code: it starts by itself and all four questions are right. In the first try Claude added an example price of its own and got that sum wrong, so the text now forbids made-up examples |
 | A real search with connected apps | One search in ChatGPT with Uber Eats and Grubhub. It took the restaurant's prices from the restaurant's own menu and ordered nothing. It could not see the fees without a cart, and said so |
 | Uploading to the Claude app | Not tested yet |
 | DoorDash and health accounts, signed in | Not tested yet |

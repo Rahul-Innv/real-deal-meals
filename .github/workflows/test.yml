@@ -23,6 +23,6 @@ jobs:
       - run: npm run build
         working-directory: mcp
       - name: The ready-to-use files match their source
-        run: git diff --exit-code -- plugin any-assistant
+        run: git diff --exit-code -- plugin any-assistant claude-directory
       - run: npm test
         working-directory: mcp

@@ -56,6 +56,13 @@ test('the one-skill .zip holds no code, for assistants that refuse skills with s
   assert.deepEqual([...new Set(zip.match(/real-deal-meals\/[\w./-]+?\.(?:md|txt|js)/g))].sort(), ['real-deal-meals/LICENSE.txt', 'real-deal-meals/SKILL.md']);
   const about = read('src/one-skill.txt').trim(); assert.ok(about.length <= 1024 && !about.includes('\n') && !about.includes(': '));
 });
+test("the folder for Claude's plugin directory follows its rules", () => {
+  const dir = 'claude-directory/', skill = read(dir + 'skills/real-deal-meals/SKILL.md');
+  assert.deepEqual(walk(at(dir)).map(f => relative(at(dir), f).replaceAll('\\', '/')).sort(), ['.claude-plugin/plugin.json', 'LICENSE', 'PRIVACY.md', 'README.md', 'assets/icon.svg', 'skills/real-deal-meals/LICENSE.txt', 'skills/real-deal-meals/SKILL.md'], 'no scripts: only Verified organizations may add them');
+  assert.doesNotMatch(skill, /check_deals|best_order|\w+_meal_plan|deals\.js|<!--/, 'names a tool that is not in the folder');
+  assert.doesNotMatch(skill, /memory settings|keeps memory|saved profile/, "asks for Claude's memory");
+  assert.deepEqual(JSON.parse(read(dir + '.claude-plugin/plugin.json')), JSON.parse(read('plugin/.claude-plugin/plugin.json')));
+});
 test('each store list points at the plugin', () => {
   for (const f of ['.claude-plugin/marketplace.json', '.cursor-plugin/marketplace.json']) {
     const [p, more] = JSON.parse(read(f)).plugins; assert.equal(more, undefined);

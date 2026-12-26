@@ -10,7 +10,7 @@ Ideas, fixes and new plan versions are welcome. Open an issue or a pull request.
 - `src/engine.js`, `src/meals.js`: the deal math, the planner and the home meals
 - `mcp/`: the connector and the tests
 
-**Do not edit these.** The build makes them: `plugin/`, `any-assistant/`, `downloads/`.
+**Do not edit these.** The build makes them: `plugin/`, `claude-directory/`, `any-assistant/`, `downloads/`.
 
 **Before you send a change** (Node 22 or later):
 

@@ -4,6 +4,10 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and 
 
 ## [Unreleased]
 
+### Added
+
+- A folder for Claude's plugin directory, `claude-directory/`. The directory takes scripts only from Verified organizations, so it holds one skill with no script. It does not use Claude's memory
+
 ## [1.3.0] - 2026-12-25
 
 ### Added
